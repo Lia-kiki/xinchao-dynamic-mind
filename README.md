@@ -361,4 +361,4 @@ memory-data/     可选外部心跳挂载目录
 
 ## Cloudflare SQLite Durable Objects 开发版
 
-独立免费云端适配的实现、隔离测试、数据迁移和部署步骤见 [Cloudflare 实施与验收](docs/CLOUDFLARE-IMPLEMENTATION.md)。该分支已完成本地验收，公网和手机实机验收需在独立部署后进行。
+独立免费云端适配的实现、隔离测试、数据迁移和部署步骤见 [Cloudflare 实施与验收](docs/CLOUDFLARE-IMPLEMENTATION.md)。该分支已完成本地测试、独立 Cloudflare 部署、公网接口和 iPhone Aru 三工具实机验收，实际证据和剩余事项见 [生产验收报告](docs/CLOUDFLARE-PRODUCTION-ACCEPTANCE.md)。

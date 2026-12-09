@@ -1,0 +1,17 @@
+{
+  "phone_event_persisted": true,
+  "phone_handoff_persisted": true,
+  "phone_session_present": true,
+  "lastSettledAt": "2026-12-09T12:13:47.009Z",
+  "revision": 16,
+  "health": {
+    "ok": true,
+    "system": "xinchao-dynamic-mind",
+    "mode": "shadow",
+    "version": "3.2.0"
+  },
+  "handoff_expiresAt": "2026-12-09T14:13:56.787Z",
+  "capturedAt": "2026-12-09T12:21:20.894051+00:00",
+  "userConfirmedPhoneToolCalls": true,
+  "contextEvidence": "User confirmed actual iPhone check; write effects independently verified through production state API."
+}
