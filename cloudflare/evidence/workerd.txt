@@ -2,15 +2,35 @@
 > test
 > node --test checks/integration.mjs checks/idle.mjs
 
-✔ two real one-minute alarms without requests, including rearm (125319.863708ms)
-✔ OAuth across restarts, HTTP MCP, independent concurrent duplicate requests and windows (593.483833ms)
-✔ replay 99 scheduled slots crossing dawn, midnight and sleep with expired handoff (170.229083ms)
-✔ dashboard, durable bridge queue, SSE IDs, acknowledgement, temporary context and audit (243.568833ms)
-✔ file migration, partial upload resume, non-overwrite and logical backup restore (247.756792ms)
-✔ self_signal with imported prompts and durable cooldown, no suggested actions (145.807834ms)
-✔ SQLite fault rolls back documents and audit together, missing alarm is repaired (145.803625ms)
-✔ separate operator capability, fail-closed configuration, migrations and settings (276.808667ms)
-✔ MCP rejects hostile origins and OAuth revocation survives restart (285.905334ms)
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 1, nextAt: 1796817110708 }
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 2, nextAt: 1796817170708 }
+✔ two real one-minute alarms without requests, including rearm (125316.936291ms)
+✔ OAuth across restarts, HTTP MCP, independent concurrent duplicate requests and windows (597.724083ms)
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 8, nextAt: 1796735961039 }
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 24, nextAt: 1796750361039 }
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 40, nextAt: 1796764761039 }
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 56, nextAt: 1796779161039 }
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 72, nextAt: 1796793561039 }
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 88, nextAt: 1796807961039 }
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 99, nextAt: 1796817861039 }
+✔ replay 99 scheduled slots crossing dawn, midnight and sleep with expired handoff (162.762833ms)
+✔ dashboard, durable bridge queue, SSE IDs, acknowledgement, temporary context and audit (242.998834ms)
+✔ file migration, partial upload resume, non-overwrite and logical backup restore (244.821583ms)
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 1, nextAt: 1796817831690 }
+✔ self_signal with imported prompts and durable cooldown, no suggested actions (151.493125ms)
+✔ SQLite fault rolls back documents and audit together, missing alarm is repaired (142.834292ms)
+✔ separate operator capability, fail-closed configuration, migrations and settings (273.630959ms)
+✔ MCP rejects hostile origins and OAuth revocation survives restart (285.558958ms)
 ℹ tests 9
 ℹ suites 0
 ℹ pass 9
@@ -18,4 +38,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 125701.716667
+ℹ duration_ms 125619.476458

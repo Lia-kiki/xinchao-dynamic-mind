@@ -15,6 +15,7 @@
   "triggers": { "crons": ["17 * * * *"] },
   "vars": {
     "MCP_ENABLED": "true",
+    "OAUTH_PUBLIC_BASE_URL": "https://xinchao-mind-free.qianran-lu.workers.dev",
     "OAUTH_ENABLED": "true",
     "SHADOW_MODE": "true",
     "SETTLE_INTERVAL_MINUTES": "15",

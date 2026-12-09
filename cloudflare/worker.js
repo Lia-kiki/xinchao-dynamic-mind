@@ -119,7 +119,9 @@ export class Mind extends DurableObject {
     return schedule.nextAt > Date.now();
   }
 
-  alarm() {
+  alarm(info = {}) {
+    // Lifecycle diagnostics contain counters only, never state or credentials.
+    console.info('alarm_started', { retryCount: info.retryCount ?? 0, isRetry: info.isRetry ?? false });
     return this.serial(async () => {
       try {
         await this.advance();
@@ -129,6 +131,8 @@ export class Mind extends DurableObject {
         return;
       }
       await this.arm();
+      const next = this.schedule();
+      console.info('alarm_completed', { ticks: next?.ticks ?? 0, nextAt: next?.nextAt ?? null });
     });
   }
 
