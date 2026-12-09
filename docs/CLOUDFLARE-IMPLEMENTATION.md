@@ -1,5 +1,7 @@
 # Cloudflare 免费云端版本实施与验收
 
+本文保留开发阶段的实施与隔离验收记录，后续正式部署结果见 [生产验收报告](CLOUDFLARE-PRODUCTION-ACCEPTANCE.md)。
+
 2026-12-09。工作分支 codex/cloudflare-free。功能基准为上游 v3.2.0 e6d4bd9，工作树从 Fork 的 1a6ae6b 建立，其新增内容为手册及环境变量注释。原版 engine、emotion、thought-pool、MCP 工具分派和 handoff-notes 算法文件均未修改。
 
 代码和本地隔离测试已完成。生产部署、公网 HTTPS、手机 Aru 实机及 Mac 关机验收待处理。本次没有操作 Cloudflare 账户或生产资源，没有读取、迁移或修改本机真实状态。

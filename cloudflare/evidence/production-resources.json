@@ -1,0 +1,120 @@
+{
+  "capturedAt": "2026-12-09T12:05:38.253102+00:00",
+  "worker": {
+    "data": {
+      "viewer": {
+        "accounts": [
+          {
+            "durableObjectsInvocationsAdaptiveGroups": [
+              {
+                "dimensions": {
+                  "status": "clientDisconnected",
+                  "type": "alarm"
+                },
+                "sum": {
+                  "requests": 3
+                }
+              },
+              {
+                "dimensions": {
+                  "status": "success",
+                  "type": "http"
+                },
+                "sum": {
+                  "requests": 86
+                }
+              },
+              {
+                "dimensions": {
+                  "status": "success",
+                  "type": "alarm"
+                },
+                "sum": {
+                  "requests": 3
+                }
+              }
+            ],
+            "workersInvocationsAdaptive": [
+              {
+                "dimensions": {
+                  "eventType": "fetch",
+                  "status": "success"
+                },
+                "sum": {
+                  "cpuTimeUs": 93495,
+                  "errors": 0,
+                  "requests": 87
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "errors": null
+  },
+  "durableObject": {
+    "data": {
+      "viewer": {
+        "accounts": [
+          {
+            "durableObjectsInvocationsAdaptiveGroups": [
+              {
+                "dimensions": {
+                  "status": "clientDisconnected",
+                  "type": "alarm"
+                },
+                "sum": {
+                  "errors": 3,
+                  "requests": 3
+                }
+              },
+              {
+                "dimensions": {
+                  "status": "success",
+                  "type": "http"
+                },
+                "sum": {
+                  "errors": 0,
+                  "requests": 86
+                }
+              },
+              {
+                "dimensions": {
+                  "status": "success",
+                  "type": "alarm"
+                },
+                "sum": {
+                  "errors": 0,
+                  "requests": 3
+                }
+              }
+            ],
+            "durableObjectsPeriodicGroups": [
+              {
+                "sum": {
+                  "cpuTime": 153691,
+                  "duration": 0.10322470399999999,
+                  "exceededCpuErrors": 0,
+                  "exceededMemoryErrors": 0,
+                  "fatalInternalErrors": 0,
+                  "rowsRead": 809,
+                  "rowsWritten": 65
+                }
+              }
+            ],
+            "durableObjectsSqlStorageGroups": [
+              {
+                "max": {
+                  "storedBytes": 28672
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "errors": null
+  },
+  "note": "Cloudflare metrics may be delayed or sampled. Cancelled alarms are included, not omitted."
+}

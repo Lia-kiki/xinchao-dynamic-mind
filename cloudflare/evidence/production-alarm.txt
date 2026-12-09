@@ -1,0 +1,6 @@
+PASS production update retains state, OAuth token, session and event deduplication
+{"observation_start": {"nextAt": 1796815608592, "ticks": 0, "interval": 900000}}
+{"observed_alarm_ticks": 1, "nextAt": 1796816508592}
+{"observed_alarm_ticks": 2, "nextAt": 1796817408592}
+PASS two production 15-minute alarms without business requests; operator status never invokes advance
+{"final_schedule": {"nextAt": 1796817408592, "ticks": 2, "interval": 900000}, "journalCount": 10, "settle_times": ["2026-12-09T11:26:48.592Z", "2026-12-09T11:41:48.592Z"]}

@@ -1,6 +1,6 @@
-# 正式部署执行记录
+# 首次正式部署尝试记录（历史）
 
-2026-12-09。生产部署尚未成功，没有可供手机连接的已验证公网 MCP 地址。
+本文记录 2026-12-09 首次部署时的权限阻塞，之后已完成重新授权、GitHub 推送、独立部署和公网接口验收。最新情况见 [生产验收报告](CLOUDFLARE-PRODUCTION-ACCEPTANCE.md)。下文保留当时的执行结果。
 
 本地开发分支 codex/cloudflare-free 保留 f4cc950 及修复提交 4ab217e。修复 MCP Origin 验证和 OAuth 撤销。原版 143 项、workerd 9 项以及生产 dry-run 全部通过，证据在 cloudflare/evidence。扫描全部本地可达 Git 历史和工作树，常见私钥、GitHub Token、API Key 模式无命中，该扫描不能证明未知格式秘密绝对不存在。新增测试密钥均运行时随机生成。
 

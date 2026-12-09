@@ -1,0 +1,27 @@
+[
+  {
+    "outcome": "ok",
+    "timestamp": 1796817408596,
+    "scheduledTime": "2026-12-09T11:56:48.592Z",
+    "exceptionCount": 0,
+    "lifecycle": [
+      {
+        "event": "alarm_started",
+        "retryCount": 0,
+        "isRetry": false
+      },
+      {
+        "event": "alarm_completed",
+        "ticks": 3,
+        "nextAt": 1796818308592
+      }
+    ]
+  },
+  {
+    "outcome": "canceled",
+    "timestamp": 1796817408747,
+    "scheduledTime": "2026-12-09T11:56:48.592Z",
+    "exceptionCount": 0,
+    "lifecycle": []
+  }
+]

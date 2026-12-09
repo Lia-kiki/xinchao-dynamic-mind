@@ -7,14 +7,14 @@
 ───────────────────────────────────────────────
 Total Upload: 296.21 KiB / gzip: 78.88 KiB
 Your Worker has access to the following bindings:
-Binding                                                                       Resource                  
-env.MIND (Mind)                                                               Durable Object            
-env.MCP_ENABLED ("true")                                                      Environment Variable      
-env.OAUTH_PUBLIC_BASE_URL ("https://xinchao-mind-free.qianran-lu....")        Environment Variable      
-env.OAUTH_ENABLED ("true")                                                    Environment Variable      
-env.SHADOW_MODE ("true")                                                      Environment Variable      
-env.SETTLE_INTERVAL_MINUTES ("15")                                            Environment Variable      
-env.SETTLE_TIME_ZONE ("Asia/Shanghai")                                        Environment Variable      
-env.INTERACTION_TIME_ZONE ("Asia/Shanghai")                                   Environment Variable      
+Binding                                                                       Resource
+env.MIND (Mind)                                                               Durable Object
+env.MCP_ENABLED ("true")                                                      Environment Variable
+env.OAUTH_PUBLIC_BASE_URL ("https://xinchao-mind-free.qianran-lu....")        Environment Variable
+env.OAUTH_ENABLED ("true")                                                    Environment Variable
+env.SHADOW_MODE ("true")                                                      Environment Variable
+env.SETTLE_INTERVAL_MINUTES ("15")                                            Environment Variable
+env.SETTLE_TIME_ZONE ("Asia/Shanghai")                                        Environment Variable
+env.INTERACTION_TIME_ZONE ("Asia/Shanghai")                                   Environment Variable
 
 --dry-run: exiting now.
