@@ -1,0 +1,161 @@
+import { DurableObject } from 'cloudflare:workers';
+import { timingSafeEqual } from 'node:crypto';
+import { Buffer } from 'node:buffer';
+import { loadConfig, validateConfig } from '../src/config.js';
+import { migrate, Batch, readDocument } from './storage.js';
+import { runtimeFor } from './runtime.js';
+import { operations } from './migration.js';
+import { boundedBody, route, subscribe } from './http.js';
+
+function error(status) {
+  return Response.json({ error: 'request unavailable' }, {
+    status, headers: { 'Cache-Control': 'no-store' },
+  });
+}
+
+function configuration(env) {
+  const config = validateConfig(loadConfig(env));
+  const required = [config.serviceToken];
+  if (config.oauth.enabled) {
+    const base = new URL(config.oauth.publicBaseUrl);
+    if (base.protocol !== 'https:' || base.origin !== config.oauth.publicBaseUrl) throw new Error('Invalid OAuth origin');
+    required.push(config.oauth.approvalToken);
+  }
+  if (config.dashboard.enabled) required.push(config.dashboard.accessToken);
+  if (config.bridge.enabled) required.push(config.bridge.machineToken);
+  if (config.mcp.pathToken) required.push(config.mcp.pathToken);
+  if (env.OPERATIONS_TOKEN) required.push(env.OPERATIONS_TOKEN);
+  if (new Set(required).size !== required.length ||
+      required.some(value => !value || value.length < 32 || /^(replace-with|<redacted>)/i.test(value))) {
+    throw new Error('Invalid or reused secret');
+  }
+  return config;
+}
+
+function authorized(request, token) {
+  if (!token) return false;
+  const actual = Buffer.from(request.headers.get('authorization') ?? '');
+  const expected = Buffer.from('Bearer ' + token);
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
+}
+
+function singleton(env) {
+  return env.MIND.get(env.MIND.idFromName('personal-mind-v1'));
+}
+
+export default {
+  async fetch(request, env) {
+    try {
+      const url = new URL(request.url);
+      if (url.protocol !== 'https:') return error(403);
+      if (url.pathname.startsWith('/_ops/') && !authorized(request, env.OPERATIONS_TOKEN)) return error(404);
+      return await singleton(env).fetch(request);
+    } catch {
+      return error(503);
+    }
+  },
+  async scheduled(_event, env) {
+    await singleton(env).repair();
+  },
+};
+
+export class Mind extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.storage = ctx.storage;
+    this.config = configuration(env);
+    this.interval = Math.round(this.config.settleIntervalMinutes * 60000);
+    migrate(this.storage);
+    this.tail = Promise.resolve();
+  }
+
+  // Keep external awaits out of SQLite transactions but prevent any other
+  // command from observing or overwriting the same working set.
+  serial(fn) {
+    const pending = this.tail.then(fn);
+    this.tail = pending.then(() => undefined, () => undefined);
+    return pending;
+  }
+
+  schedule() {
+    return readDocument(this.storage.sql, 'schedule', null);
+  }
+
+  async arm() {
+    const schedule = this.schedule();
+    if (!schedule) return;
+    const alarm = await this.storage.getAlarm();
+    // An overdue alarm may already be queued. Rescheduling it on each HTTP
+    // request can starve it during a long replay.
+    if (alarm === null || (alarm > Date.now() && alarm > schedule.nextAt)) {
+      await this.storage.setAlarm(Math.max(Date.now() + 1, schedule.nextAt));
+    }
+  }
+
+  repair() {
+    return this.serial(() => this.arm());
+  }
+
+  async advance() {
+    const schedule = this.schedule();
+    if (!schedule) return false;
+    if (schedule.interval !== this.interval) throw new Error('Interval change requires migration');
+    // Run bounded batches, one transaction for each elapsed slot. Never
+    // collapse missed intervals into one large jump across day boundaries.
+    for (let n = 0; n < 8 && schedule.nextAt <= Date.now(); n++) {
+      const batch = new Batch(this.storage);
+      const service = await runtimeFor(batch, this.config);
+      const at = schedule.nextAt;
+      await service.runCycle(new Date(at));
+      schedule.nextAt += schedule.interval;
+      schedule.ticks++;
+      batch.set('schedule', schedule);
+      service.commit();
+    }
+    return schedule.nextAt > Date.now();
+  }
+
+  alarm() {
+    return this.serial(async () => {
+      try {
+        await this.advance();
+      } catch {
+        await this.storage.setAlarm(Date.now() + 30000);
+        console.warn('cycle_retry_scheduled');
+        return;
+      }
+      await this.arm();
+    });
+  }
+
+  async fetch(request) {
+    const path = new URL(request.url).pathname;
+    const admin = path.startsWith('/_ops/');
+    if (admin && !authorized(request, this.env.OPERATIONS_TOKEN)) return error(404);
+    let text;
+    try {
+      text = await boundedBody(request, admin ? 16 * 1024 * 1024 : 256 * 1024);
+    } catch {
+      return error(413);
+    }
+    return this.serial(async () => {
+      if (admin) {
+        let input;
+        try { input = JSON.parse(text || '{}'); } catch { return error(400); }
+        if (!input || typeof input !== 'object') return error(400);
+        const result = operations(this.storage, path, request.method, input, this.interval);
+        await this.arm();
+        return result;
+      }
+      if (!this.schedule()) return error(503);
+      const ready = await this.advance();
+      await this.arm();
+      if (!ready) return error(503);
+      const batch = new Batch(this.storage);
+      const service = await runtimeFor(batch, this.config, response => subscribe(this.storage, this.config, response));
+      const result = await route(service, request, text);
+      service.commit();
+      return result;
+    });
+  }
+}

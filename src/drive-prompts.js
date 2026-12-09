@@ -76,9 +76,9 @@ export function drawActions(prompts, key, rand = Math.random, { skipKinds = null
 }
 
 // drive-mute.json 里没过期的关键词（scripts/drive-mute.sh 写）。情绪标签那边也读（「冷落」）
-export async function readMutes(dir, nowMs = Date.now()) {
+export async function readMutes(dir, nowMs = Date.now(), readText = readFile) {
   try {
-    const raw = JSON.parse(await readFile(join(dir, 'drive-mute.json'), 'utf8'));
+    const raw = JSON.parse(await readText(join(dir, 'drive-mute.json'), 'utf8'));
     return (Array.isArray(raw?.entries) ? raw.entries : []).filter((e) => typeof e?.kw === 'string' && e.kw.trim() && Date.parse(e.until ?? '') > nowMs).map((e) => e.kw.trim());
   } catch { return []; }
 }
@@ -89,10 +89,10 @@ export function inCallNow(call, nowMs = Date.now()) {
   return Boolean(call?.active) && seen > 0 && nowMs - seen < CALL_STALE_MS;
 }
 
-export async function loadDrivePrompts(file) {
+export async function loadDrivePrompts(file, readText = readFile, nowMs = Date.now()) {
   if (!file) return null;
   let raw;
-  try { raw = JSON.parse(await readFile(file, 'utf8')); } catch { return null; }
+  try { raw = JSON.parse(await readText(file, 'utf8')); } catch { return null; }
   const hints = {};
   for (const [k, text] of Object.entries(raw?.hints ?? {})) {
     const key = resolveKey(k);
@@ -110,8 +110,8 @@ export async function loadDrivePrompts(file) {
   //   · 一股的选项全被滤掉：这股这回不出（blocked），不递空的。
   const dir = dirname(file);
   let manifest = null;
-  try { manifest = new Set((await readFile(join(dir, 'scripts-manifest.txt'), 'utf8')).split('\n').map((l) => l.trim()).filter(Boolean)); } catch { manifest = null; }
-  const mutes = await readMutes(dir);
+  try { manifest = new Set((await readText(join(dir, 'scripts-manifest.txt'), 'utf8')).split('\n').map((l) => l.trim()).filter(Boolean)); } catch { manifest = null; }
+  const mutes = await readMutes(dir, nowMs, readText);
   const usable = (it) => {
     if (mutes.some((kw) => it.text.includes(kw))) return false;
     if (manifest && it.needs.some((n) => !manifest.has(n.split('/').pop()))) return false;
@@ -120,7 +120,7 @@ export async function loadDrivePrompts(file) {
   const blocked = new Set();
   const priority = {};
   try {
-    const pool = JSON.parse(await readFile(join(dir, 'drive-pool.json'), 'utf8'))?.pool ?? {};
+    const pool = JSON.parse(await readText(join(dir, 'drive-pool.json'), 'utf8'))?.pool ?? {};
     for (const [k, v] of Object.entries(pool)) {
       const key = resolveKey(k);
       if (!key) continue;
@@ -382,6 +382,9 @@ export class CallStateStore {
       next = { active: true, since: prev.active ? prev.since : now.toISOString(), refreshedAt: now.toISOString(), endedAt: prev.endedAt ?? null,
         ...(typeof sleep === 'boolean' ? { sleep, sleepAt: now.toISOString() } : keep) };
     } else next = { active: false, since: prev.since ?? null, refreshedAt: prev.refreshedAt ?? null, endedAt: now.toISOString(), sleep: false, sleepAt: prev.sleepAt ?? null };
+    return this.save(next);
+  }
+  async save(next) {
     const tmp = `${this.path}.tmp`;
     await writeFile(tmp, JSON.stringify(next), 'utf8');
     await rename(tmp, this.path);

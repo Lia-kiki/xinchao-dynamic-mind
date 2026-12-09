@@ -7,3 +7,11 @@ state/*
 memory-data/*
 !memory-data/.gitkeep
 .backups/
+.env.*
+!.env.example
+.dev.vars*
+.wrangler/
+*.sqlite*
+*.db
+*.snapshot.json
+*.snapshot.jsonl

@@ -4,3 +4,10 @@ memory-data
 test
 *.log
 .git
+
+.env.*
+.dev.vars*
+cloudflare/
+*.snapshot.json
+*.snapshot.jsonl
+.wrangler/

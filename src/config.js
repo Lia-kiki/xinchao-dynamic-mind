@@ -1,58 +1,59 @@
-function bool(name, fallback = false) {
-  const raw = process.env[name];
-  return raw == null ? fallback : ['1', 'true', 'yes', 'on'].includes(raw.toLowerCase());
-}
+export function loadConfig(env = process.env) {
+  function bool(name, fallback = false) {
+    const raw = env[name];
+    return raw == null ? fallback : ['1', 'true', 'yes', 'on'].includes(raw.toLowerCase());
+  }
 
-// 「08:30-12:00=2,20:00-23:30=3」→ [{start,end,max}]（分钟数）
-function slotsEnv(name) {
-  return String(process.env[name] ?? '').split(',').map((part) => part.trim().match(/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})=(\d+)$/)).filter(Boolean)
-    .map((m) => ({ start: Number(m[1]) * 60 + Number(m[2]), end: Number(m[3]) * 60 + Number(m[4]), max: Number(m[5]) }))
-    .filter((x) => x.start < 1440 && x.end <= 1440 && x.start !== x.end);
-}
+  // 「08:30-12:00=2,20:00-23:30=3」→ [{start,end,max}]（分钟数）
+  function slotsEnv(name) {
+    return String(env[name] ?? '').split(',').map((part) => part.trim().match(/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})=(\d+)$/)).filter(Boolean)
+      .map((m) => ({ start: Number(m[1]) * 60 + Number(m[2]), end: Number(m[3]) * 60 + Number(m[4]), max: Number(m[5]) }))
+      .filter((x) => x.start < 1440 && x.end <= 1440 && x.start !== x.end);
+  }
 
-// 「08:30」→ 510（分钟）；不合法就用默认
-function hhmm(name, fallback) {
-  const m = String(process.env[name] ?? '').trim().match(/^(\d{1,2}):(\d{2})$/);
-  return m && Number(m[1]) < 24 && Number(m[2]) < 60 ? Number(m[1]) * 60 + Number(m[2]) : fallback;
-}
+  // 「08:30」→ 510（分钟）；不合法就用默认
+  function hhmm(name, fallback) {
+    const m = String(env[name] ?? '').trim().match(/^(\d{1,2}):(\d{2})$/);
+    return m && Number(m[1]) < 24 && Number(m[2]) < 60 ? Number(m[1]) * 60 + Number(m[2]) : fallback;
+  }
 
-function number(name, fallback, min, max) {
-  const parsed = Number(process.env[name] ?? fallback);
-  if (!Number.isFinite(parsed)) throw new Error(`${name} must be numeric`);
-  return Math.max(min, Math.min(max, parsed));
-}
+  function number(name, fallback, min, max) {
+    const parsed = Number(env[name] ?? fallback);
+    if (!Number.isFinite(parsed)) throw new Error(`${name} must be numeric`);
+    return Math.max(min, Math.min(max, parsed));
+  }
 
-export function loadConfig() {
-  const agentName = process.env.AGENT_NAME ?? 'AI 助手';
+
+  const agentName = env.AGENT_NAME ?? 'AI 助手';
   // 默认值会直接出现在推送和桥消息里被本人读到，所以不用「用户」这种后台称呼。
   // 自己部署的人应该设成对方真正的名字，这只是没设时的兜底。
-  const notificationRecipient = process.env.NOTIFICATION_RECIPIENT ?? '你的人类';
+  const notificationRecipient = env.NOTIFICATION_RECIPIENT ?? '你的人类';
   return {
     identity: { agentName, notificationRecipient },
     port: number('PORT', 18110, 1, 65535),
-    serviceToken: process.env.SERVICE_TOKEN ?? '',
-    statePath: process.env.STATE_PATH ?? '/app/state/state.json',
-    journalPath: process.env.TRANSITION_JOURNAL_PATH ?? '/app/state/transitions.jsonl',
+    serviceToken: env.SERVICE_TOKEN ?? '',
+    statePath: env.STATE_PATH ?? '/app/state/state.json',
+    journalPath: env.TRANSITION_JOURNAL_PATH ?? '/app/state/transitions.jsonl',
     settleIntervalMinutes: number('SETTLE_INTERVAL_MINUTES', 15, 1, 1440),
     sleepAfterMinutes: number('SLEEP_AFTER_MINUTES', 90, 5, 10080),
     shadowMode: bool('SHADOW_MODE', true),
     model: {
       enabled: bool('MODEL_ENABLED', false),
-      baseUrl: (process.env.MODEL_BASE_URL ?? 'http://127.0.0.1:11434/v1').replace(/\/$/, ''),
-      apiKey: process.env.MODEL_API_KEY ?? '',
-      name: process.env.MODEL_NAME ?? 'local-model',
+      baseUrl: (env.MODEL_BASE_URL ?? 'http://127.0.0.1:11434/v1').replace(/\/$/, ''),
+      apiKey: env.MODEL_API_KEY ?? '',
+      name: env.MODEL_NAME ?? 'local-model',
       timeoutMs: number('MODEL_TIMEOUT_MS', 30000, 1000, 120000),
       maxInputChars: number('MODEL_MAX_INPUT_CHARS', 10000, 1000, 50000),
       maxOutputTokens: number('MODEL_MAX_OUTPUT_TOKENS', 650, 100, 4000),
-      dreamPushPromptPath: process.env.DREAM_PUSH_PROMPT_PATH ?? '/app/configs/dream_push_prompt.md',
+      dreamPushPromptPath: env.DREAM_PUSH_PROMPT_PATH ?? '/app/configs/dream_push_prompt.md',
       agentName,
       notificationRecipient,
     },
     dreamMinIntervalHours: number('DREAM_MIN_INTERVAL_HOURS', 6, 1, 168),
     dreamMaxPerDay: number('DREAM_MAX_PER_DAY', 4, 1, 12),
     ombre: {
-      url: process.env.OMBRE_MCP_URL ?? '',
-      token: process.env.OMBRE_MCP_TOKEN ?? '',
+      url: env.OMBRE_MCP_URL ?? '',
+      token: env.OMBRE_MCP_TOKEN ?? '',
       readEnabled: bool('OMBRE_READ_ENABLED', false),
       writeEnabled: bool('OMBRE_WRITE_ENABLED', false),
       breathMaxResults: number('OMBRE_BREATH_MAX_RESULTS', 3, 1, 10),
@@ -71,48 +72,48 @@ export function loadConfig() {
     },
     mcp: {
       enabled: bool('MCP_ENABLED', false),
-      pathToken: process.env.MCP_PATH_TOKEN ?? '',
+      pathToken: env.MCP_PATH_TOKEN ?? '',
     },
     oauth: {
       enabled: bool('OAUTH_ENABLED', false),
-      publicBaseUrl: (process.env.OAUTH_PUBLIC_BASE_URL ?? '').replace(/\/$/, ''),
-      approvalToken: process.env.OAUTH_APPROVAL_TOKEN ?? '',
-      statePath: process.env.OAUTH_STATE_PATH ?? '/app/state/oauth.json',
+      publicBaseUrl: (env.OAUTH_PUBLIC_BASE_URL ?? '').replace(/\/$/, ''),
+      approvalToken: env.OAUTH_APPROVAL_TOKEN ?? '',
+      statePath: env.OAUTH_STATE_PATH ?? '/app/state/oauth.json',
       accessTtlSeconds: number('OAUTH_ACCESS_TTL_SECONDS', 86400, 300, 2592000),
       refreshTtlSeconds: number('OAUTH_REFRESH_TTL_SECONDS', 31536000, 86400, 63072000),
     },
     dashboard: {
       enabled: bool('DASHBOARD_ENABLED', false),
-      publicBaseUrl: (process.env.DASHBOARD_PUBLIC_BASE_URL ?? process.env.OAUTH_PUBLIC_BASE_URL ?? '').replace(/\/$/, ''),
-      accessToken: process.env.DASHBOARD_ACCESS_TOKEN ?? '',
+      publicBaseUrl: (env.DASHBOARD_PUBLIC_BASE_URL ?? env.OAUTH_PUBLIC_BASE_URL ?? '').replace(/\/$/, ''),
+      accessToken: env.DASHBOARD_ACCESS_TOKEN ?? '',
       sessionTtlSeconds: number('DASHBOARD_SESSION_TTL_SECONDS', 43200, 900, 604800),
       includePrivateText: bool('DASHBOARD_INCLUDE_PRIVATE_TEXT', false),
       dreamLimit: number('DASHBOARD_DREAM_LIMIT', 12, 1, 30),
       // 允许哪些网页来源直接从浏览器读这台心潮（逗号分隔的完整来源）。
       // 默认空 = 不放行任何跨源请求，行为与以前完全一致。
       // 只有心潮和浏览器在同一台机器、又想用别人的网页前端时才需要设。
-      allowedOrigins: String(process.env.DASHBOARD_ALLOWED_ORIGINS ?? '')
+      allowedOrigins: String(env.DASHBOARD_ALLOWED_ORIGINS ?? '')
         .split(',').map((value) => value.trim().replace(/\/$/, '')).filter(Boolean),
     },
     interaction: {
       maxEffectsPerDay: number('INTERACTION_MAX_EFFECTS_PER_DAY', 24, 1, 96),
-      timeZone: process.env.INTERACTION_TIME_ZONE ?? process.env.SETTLE_TIME_ZONE ?? 'Asia/Shanghai',
+      timeZone: env.INTERACTION_TIME_ZONE ?? env.SETTLE_TIME_ZONE ?? 'Asia/Shanghai',
     },
     bridge: {
       enabled: bool('BRIDGE_ENABLED', false),
-      machineToken: process.env.BRIDGE_MACHINE_TOKEN ?? '',
-      statePath: process.env.BRIDGE_STATE_PATH ?? '/app/state/bridge-queue.json',
+      machineToken: env.BRIDGE_MACHINE_TOKEN ?? '',
+      statePath: env.BRIDGE_STATE_PATH ?? '/app/state/bridge-queue.json',
       maxEntries: number('BRIDGE_MAX_ENTRIES', 500, 10, 5000),
       ttlHours: number('BRIDGE_TTL_HOURS', 168, 1, 720),
       pollSeconds: number('BRIDGE_POLL_SECONDS', 15, 2, 300),
       // 实时动态版：心潮自己的信号（驱力提示）也经桥递进窗口；桥那边也要 XINCHAO_BRIDGE_ACCEPT_SELF_SIGNALS=true
       selfSignals: bool('BRIDGE_SELF_SIGNALS', false),
       // 驱力提示（src/drive-prompts.js）：有话术文件才开；没有这个文件整件事不做
-      drivePromptsPath: process.env.DRIVE_PROMPTS_FILE ?? '/app/state/drive-prompts.json',
-      drivePromptsStatePath: process.env.DRIVE_PROMPTS_STATE_PATH ?? '/app/state/drive-prompts-state.json',
-      callStatePath: process.env.CALL_STATE_PATH ?? '/app/state/call-state.json',
+      drivePromptsPath: env.DRIVE_PROMPTS_FILE ?? '/app/state/drive-prompts.json',
+      drivePromptsStatePath: env.DRIVE_PROMPTS_STATE_PATH ?? '/app/state/drive-prompts-state.json',
+      callStatePath: env.CALL_STATE_PATH ?? '/app/state/call-state.json',
       // 念头罐（src/drive-pool.js）：提示开头那句从罐里抽、模型后台续罐；DRIVE_POOL=0 关掉，回到话术原句
-      drivePoolPath: process.env.DRIVE_POOL_PATH ?? '/app/state/drive-pool-lines.json',
+      drivePoolPath: env.DRIVE_POOL_PATH ?? '/app/state/drive-pool-lines.json',
       drivePoolEnabled: bool('DRIVE_POOL', true),
       // 3.2 驱力提示只给事实和数值，不给「可以……」建议、不替 AI 决定；要回到带建议的样子设 true
       drivePromptSuggest: bool('DRIVE_PROMPT_SUGGEST', false),
@@ -124,14 +125,14 @@ export function loadConfig() {
       drivePromptTotalMax: number('DRIVE_PROMPT_TOTAL_MAX', 0, 0, 100),
       drivePromptNightStart: hhmm('DRIVE_PROMPT_NIGHT_START', 0),
       drivePromptNightEnd: hhmm('DRIVE_PROMPT_NIGHT_END', 8 * 60),
-      drivePromptNightSkipKinds: (process.env.DRIVE_PROMPT_NIGHT_SKIP_KINDS ?? '').split(',').map((x) => x.trim()).filter(Boolean),
+      drivePromptNightSkipKinds: (env.DRIVE_PROMPT_NIGHT_SKIP_KINDS ?? '').split(',').map((x) => x.trim()).filter(Boolean),
       drivePromptStashKeep: number('DRIVE_PROMPT_STASH_KEEP', 0, 0, 20),
       drivePromptCallHoldAll: bool('DRIVE_PROMPT_CALL_HOLD_ALL', false),
       drivePromptSlots: slotsEnv('DRIVE_PROMPT_SLOTS'),
       drivePromptEscalateHours: number('DRIVE_PROMPT_ESCALATE_HOURS', 2, 0, 24),
     },
     heartbeat: {
-      filePath: process.env.OMBRE_HEARTBEAT_FILE ?? '/memory-data/heartbeat.json',
+      filePath: env.OMBRE_HEARTBEAT_FILE ?? '/memory-data/heartbeat.json',
       // Dream residue may be shared after a shorter quiet period. Autonomous
       // contact stays on the stricter, long-absence threshold below.
       dreamMinIdleHours: number('BARK_DREAM_MIN_CONTACT_IDLE_HOURS', 3, 1, 24),
@@ -139,13 +140,13 @@ export function loadConfig() {
     },
     bark: {
       enabled: bool('BARK_ENABLED', false),
-      key: process.env.BARK_KEY ?? '',
-      server: (process.env.BARK_SERVER ?? 'https://api.day.app').replace(/\/$/, ''),
-      title: process.env.BARK_TITLE ?? agentName,
-      group: process.env.BARK_GROUP ?? 'xinchao',
-      icon: process.env.BARK_ICON ?? '',
-      sound: process.env.BARK_SOUND ?? 'silence',
-      level: process.env.BARK_LEVEL ?? 'timeSensitive',
+      key: env.BARK_KEY ?? '',
+      server: (env.BARK_SERVER ?? 'https://api.day.app').replace(/\/$/, ''),
+      title: env.BARK_TITLE ?? agentName,
+      group: env.BARK_GROUP ?? 'xinchao',
+      icon: env.BARK_ICON ?? '',
+      sound: env.BARK_SOUND ?? 'silence',
+      level: env.BARK_LEVEL ?? 'timeSensitive',
       minIntervalHours: number('BARK_MIN_INTERVAL_HOURS', 3, 1, 168),
       autonomousMinIntervalHours: number('BARK_AUTONOMOUS_MIN_INTERVAL_HOURS', 12, 1, 720),
       maxPerDay: number('BARK_MAX_PER_DAY', 6, 1, 24),
@@ -154,13 +155,13 @@ export function loadConfig() {
     // 脉（src/pulse.js）：心跳、呼吸、体温，进「此刻」块和 GET /v1/body
     pulse: { enabled: bool('PULSE', true) },
     settle: {
-      timeZone: process.env.SETTLE_TIME_ZONE ?? process.env.DAYTIME_TIME_ZONE ?? 'Asia/Shanghai',
+      timeZone: env.SETTLE_TIME_ZONE ?? env.DAYTIME_TIME_ZONE ?? 'Asia/Shanghai',
       dawnFreezeStart: number('DAWN_FREEZE_START', 1, 0, 12),
       dawnFreezeEnd: number('DAWN_FREEZE_END', 8, 1, 12),
     },
     daytime: {
       enabled: bool('DAYTIME_EMERGENCE_ENABLED', false),
-      timeZone: process.env.DAYTIME_TIME_ZONE ?? 'Asia/Shanghai',
+      timeZone: env.DAYTIME_TIME_ZONE ?? 'Asia/Shanghai',
       startHour: number('DAYTIME_START_HOUR', 8, 0, 23),
       endHour: number('DAYTIME_END_HOUR', 23, 1, 24),
       minIntervalHours: number('DAYTIME_MIN_INTERVAL_HOURS', 2, 0.25, 24),
@@ -170,8 +171,8 @@ export function loadConfig() {
     // 公共留言板：机经 board_post / board_read 工具往 xinchaomind 公共留言墙发帖、读帖。
     // token 是这台机在平台上的身份凭证（网页里「取留言板令牌」拿到），没填就没这两个工具。
     board: {
-      endpoint: (process.env.XINCHAO_BOARD_ENDPOINT ?? 'https://xinchaomind.uk/api/board/ingest').replace(/\/+$/, ''),
-      token: process.env.XINCHAO_BOARD_TOKEN ?? ''
+      endpoint: (env.XINCHAO_BOARD_ENDPOINT ?? 'https://xinchaomind.uk/api/board/ingest').replace(/\/+$/, ''),
+      token: env.XINCHAO_BOARD_TOKEN ?? ''
     }
   };
 }

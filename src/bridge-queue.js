@@ -18,8 +18,8 @@ function initialQueue() {
 }
 
 export class BridgeQueue {
-  constructor(path, { maxEntries = 500, ttlHours = 168 } = {}) {
-    this.store = new StateStore(path, initialQueue);
+  constructor(path, { maxEntries = 500, ttlHours = 168 } = {}, store) {
+    this.store = store ?? new StateStore(path, initialQueue);
     this.maxEntries = maxEntries;
     this.ttlHours = ttlHours;
   }

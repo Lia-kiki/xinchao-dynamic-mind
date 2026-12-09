@@ -1,0 +1,21 @@
+
+> build
+> wrangler deploy --dry-run
+
+
+ ⛅️ wrangler 4.171.1
+────────────────────
+
+Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+Total Upload: 294.47 KiB / gzip: 78.42 KiB
+Your Worker has access to the following bindings:
+Binding                                            Resource                  
+env.MIND (Mind)                                    Durable Object            
+env.MCP_ENABLED ("true")                           Environment Variable      
+env.OAUTH_ENABLED ("true")                         Environment Variable      
+env.SHADOW_MODE ("true")                           Environment Variable      
+env.SETTLE_INTERVAL_MINUTES ("15")                 Environment Variable      
+env.SETTLE_TIME_ZONE ("Asia/Shanghai")             Environment Variable      
+env.INTERACTION_TIME_ZONE ("Asia/Shanghai")        Environment Variable      
+
+--dry-run: exiting now.

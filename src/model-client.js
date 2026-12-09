@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs';
 
 export class ModelClient {
-  constructor(config) {
+  constructor(config, promptText) {
     this.config = config;
     this.agentName = String(config.agentName ?? 'AI 助手').trim() || 'AI 助手';
     this.notificationRecipient = String(config.notificationRecipient ?? '你的人类').trim() || '你的人类';
     this.dreamPushPrompt = loadPrompt(
       config.dreamPushPromptPath,
       defaultDreamPushPrompt(this.agentName, this.notificationRecipient),
+      promptText,
     );
   }
 
@@ -184,10 +185,10 @@ function normalizedLucidity(value) {
   return Number.isFinite(number) ? Math.max(0, Math.min(1, Number(number.toFixed(4)))) : null;
 }
 
-function loadPrompt(path, fallback) {
+function loadPrompt(path, fallback, promptText) {
   if (!path) return fallback;
   try {
-    const raw = readFileSync(path, 'utf8');
+    const raw = promptText ?? readFileSync(path, 'utf8');
     const fenced = raw.match(/```(?:text)?\s*\n([\s\S]*?)```/i);
     return (fenced?.[1] ?? raw).trim() || fallback;
   } catch {

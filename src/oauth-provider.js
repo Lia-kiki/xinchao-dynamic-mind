@@ -357,7 +357,7 @@ button{width:100%;padding:13px;border:0;border-radius:10px;background:#65cec4;co
       return html(response, 401, this.authorizeHtml(values, '授权口令不正确'));
     }
     const code = base64url(randomBytes(32));
-    this.codes.set(code, {
+    this.codes.set(digest(code), {
       clientId: values.clientId,
       redirectUri: values.redirectUri,
       codeChallenge: values.codeChallenge,
@@ -432,8 +432,8 @@ button{width:100%;padding:13px;border:0;border-radius:10px;background:#65cec4;co
 
     if (grantType === 'authorization_code') {
       const code = String(values.code ?? '');
-      const record = this.codes.get(code);
-      this.codes.delete(code);
+      const record = this.codes.get(digest(code));
+      this.codes.delete(digest(code));
       if (!record || record.expiresAt <= Date.now()) {
         return this.rejectToken(response, 400, 'invalid_grant', 'unknown_or_expired_code');
       }

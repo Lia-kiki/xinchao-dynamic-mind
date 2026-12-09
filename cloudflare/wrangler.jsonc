@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "xinchao-mind-free",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  "durable_objects": {
+    "bindings": [{ "name": "MIND", "class_name": "Mind" }]
+  },
+  "migrations": [{ "tag": "mind-v1", "new_sqlite_classes": ["Mind"] }],
+  "triggers": { "crons": ["17 * * * *"] },
+  "vars": {
+    "MCP_ENABLED": "true",
+    "OAUTH_ENABLED": "true",
+    "SHADOW_MODE": "true",
+    "SETTLE_INTERVAL_MINUTES": "15",
+    "SETTLE_TIME_ZONE": "Asia/Shanghai",
+    "INTERACTION_TIME_ZONE": "Asia/Shanghai"
+  }
+}
