@@ -1,0 +1,178 @@
+{
+  "worker": {
+    "data": {
+      "viewer": {
+        "accounts": [
+          {
+            "durableObjectsInvocationsAdaptiveGroups": [
+              {
+                "dimensions": {
+                  "status": "success",
+                  "type": "jsrpc"
+                },
+                "sum": {
+                  "requests": 4
+                }
+              },
+              {
+                "dimensions": {
+                  "status": "clientDisconnected",
+                  "type": "alarm"
+                },
+                "sum": {
+                  "requests": 4
+                }
+              },
+              {
+                "dimensions": {
+                  "status": "success",
+                  "type": "http"
+                },
+                "sum": {
+                  "requests": 124
+                }
+              },
+              {
+                "dimensions": {
+                  "status": "clientDisconnected",
+                  "type": "http"
+                },
+                "sum": {
+                  "requests": 1
+                }
+              },
+              {
+                "dimensions": {
+                  "status": "success",
+                  "type": "alarm"
+                },
+                "sum": {
+                  "requests": 19
+                }
+              }
+            ],
+            "workersInvocationsAdaptive": [
+              {
+                "dimensions": {
+                  "eventType": "cron",
+                  "status": "success"
+                },
+                "sum": {
+                  "cpuTimeUs": 1440,
+                  "errors": 0,
+                  "requests": 4
+                }
+              },
+              {
+                "dimensions": {
+                  "eventType": "fetch",
+                  "status": "clientDisconnected"
+                },
+                "sum": {
+                  "cpuTimeUs": 761,
+                  "errors": 0,
+                  "requests": 1
+                }
+              },
+              {
+                "dimensions": {
+                  "eventType": "fetch",
+                  "status": "success"
+                },
+                "sum": {
+                  "cpuTimeUs": 145701,
+                  "errors": 0,
+                  "requests": 126
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "errors": null
+  },
+  "durableObject": {
+    "data": {
+      "viewer": {
+        "accounts": [
+          {
+            "durableObjectsInvocationsAdaptiveGroups": [
+              {
+                "dimensions": {
+                  "status": "success",
+                  "type": "jsrpc"
+                },
+                "sum": {
+                  "errors": 0,
+                  "requests": 4
+                }
+              },
+              {
+                "dimensions": {
+                  "status": "clientDisconnected",
+                  "type": "alarm"
+                },
+                "sum": {
+                  "errors": 4,
+                  "requests": 4
+                }
+              },
+              {
+                "dimensions": {
+                  "status": "success",
+                  "type": "http"
+                },
+                "sum": {
+                  "errors": 0,
+                  "requests": 127
+                }
+              },
+              {
+                "dimensions": {
+                  "status": "clientDisconnected",
+                  "type": "http"
+                },
+                "sum": {
+                  "errors": 1,
+                  "requests": 1
+                }
+              },
+              {
+                "dimensions": {
+                  "status": "success",
+                  "type": "alarm"
+                },
+                "sum": {
+                  "errors": 0,
+                  "requests": 19
+                }
+              }
+            ],
+            "durableObjectsPeriodicGroups": [
+              {
+                "sum": {
+                  "cpuTime": 351159,
+                  "duration": 1.8770421759999998,
+                  "exceededCpuErrors": 0,
+                  "exceededMemoryErrors": 0,
+                  "fatalInternalErrors": 0,
+                  "rowsRead": 1641,
+                  "rowsWritten": 178
+                }
+              }
+            ],
+            "durableObjectsSqlStorageGroups": [
+              {
+                "max": {
+                  "storedBytes": 49152
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "errors": null
+  }
+}

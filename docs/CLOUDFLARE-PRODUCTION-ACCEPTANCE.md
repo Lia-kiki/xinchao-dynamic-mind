@@ -35,7 +35,7 @@ Cloudflare 已经用户确认补齐脚本部署和日志读取权限，通过官
 - 同一 Worker 再次正式发布后，状态、OAuth token、MCP 窗口和事件去重记录保持有效。
 - 管理导出经精确匹配检查，不含配置 Secret、原始 OAuth access 或 refresh token。
 
-本地完整验收仍为原版 143 项及 workerd 9 项全部通过，包含 99 周期跨日对照、并发幂等、便签过期、SQLite 故障回滚、数据恢复、动态桥 SSE/ACK。证据见 cloudflare/evidence。生产未启用动态桥（BRIDGE_ENABLED 默认 false），动态桥手机主动投递未接入，不能将服务端队列测试当作主动唤醒成功。
+本地完整验收仍为原版 143 项及 workerd 9 项全部通过，包含 99 周期跨日对照、并发幂等、便签过期、SQLite 故障回滚、数据恢复、动态桥 SSE/ACK。证据见 cloudflare/evidence。首次核心服务验收时尚未启用动态桥；当晚已另行完成 Aru 适配器和实际收件确认验收，详见 [动态桥接入报告](ARU-DYNAMIC-BRIDGE.md)。这不等于完成手机后台唤醒或 Mac 关机投递验收。
 
 ## 资源和日志
 
@@ -66,3 +66,7 @@ Cloudflare 已经用户确认补齐脚本部署和日志读取权限，通过官
 发布验收客户端 access token 已实际撤销并复核返回 401，不影响 Aru 客户端。临时 OPERATIONS_TOKEN 已从线上和默认发布 Secret 文件中移除，旧管理凭据访问 /_ops/status 返回 404。SERVICE_TOKEN 与 OAUTH_APPROVAL_TOKEN 保留不变，未重新生成密钥。管理凭据仅有本机私有恢复副本 .dev.vars.operations.json，后续备份需显式临时恢复再关闭，普通发布不会意外重开管理 API。关闭后复核健康及三周期状态仍有效。
 
 对照独立部署前后，knock、black-shadow-b590、ranran-nocturne-relay、ranran-os-remote-mcp 最后修改时间均未改变。没有修改其他生产 Worker、D1、域名或路由。
+
+## 当晚动态桥更新
+
+已接入独立 Aru 触发器，使用加密出箱、Alarm 重试和绑定 OAuth 客户端的第四个 MCP 收件确认工具。唯一标注的连接测试实际发送一次并获手机回执，随后启用原规则 self_signal。临时管理权限再次关闭，旧凭据返回 404。详见 [动态桥接入与边界](ARU-DYNAMIC-BRIDGE.md) 和 cloudflare/evidence/production-aru-bridge.json；此前表格与资源快照为首次核心验收的历史记录。

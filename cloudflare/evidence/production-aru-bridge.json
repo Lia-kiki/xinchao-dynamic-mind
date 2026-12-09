@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-09",
+  "deployment": "3840dc6b-41f8-4652-bad6-0bf71ded17bf",
+  "testEvent": "aru-runtime-bridge-test-20261209",
+  "deliveryId": "delivery-18640858-4432-44e3-ba50-27fb8627d18a",
+  "queueStatus": "delivered",
+  "outboxStatus": "received",
+  "attempts": 1,
+  "submittedAt": "2026-12-09T15:50:37.087Z",
+  "receivedAt": "2026-12-09T15:50:55.846Z",
+  "health": {
+    "ok": true,
+    "system": "xinchao-dynamic-mind",
+    "mode": "shadow",
+    "version": "3.2.0"
+  },
+  "unauthorizedMcp": 401,
+  "unauthorizedBridge": 401,
+  "schedule": {
+    "nextAt": 1796831808592,
+    "ticks": 18,
+    "interval": 900000
+  },
+  "backupJournalCount": 38,
+  "receiverNodeKind": "home-mac",
+  "macOffDeliveryVerified": false,
+  "actualNaturalSelfSignalObserved": false,
+  "officialBridgeHttpsSse": "passed",
+  "phoneToolsConfirmedByUser": 4,
+  "selfSignalProducerEnabled": true,
+  "selfSignalConsumerEnabled": true,
+  "operationsClosedHttp": 404,
+  "postClosureHealth": true
+}

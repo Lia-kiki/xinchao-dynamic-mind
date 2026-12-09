@@ -55,4 +55,18 @@
 
 原版 143 项测试通过；workerd 16 项通过，包含全部原有 9 项及新增 7 项 Aru 专项。官方桥 14 项测试通过。专项覆盖官方 v2 密文互通、真实 Alarm 投递、邮箱入箱后继续待确认、绑定客户端与凭证验证、重复回执、无状态机副作用、跨重启原密文重试、过期、目标变更、队列公平性、双端开关与元数据备份恢复。生产 dry-run 通过。
 
-生产及手机端的实际结果在完成后追加记录。
+## 2026-12-09 实际上线验收
+
+适配器实现提交 60d5dcc，分支 codex/cloudflare-free。阶段一正式版本 30a2fc82-0202-4b4e-aa21-b19564c2c156，双端 self_signal 均关闭；用户实机刷新确认 4 个工具，仅收件工具设置自动允许。官方 BridgeClient 通过真实 HTTPS 完成 health 和 SSE 协议握手，匿名桥与 MCP 访问均为 401。
+
+23:50:36 北京时间入队唯一的用户授权连接测试 aru-runtime-bridge-test-20261209，不作为心潮互动事件。Alarm 在 23:50:37 投递获邮箱确认，23:50:55.846 收到绑定手机 OAuth 客户端的有效收件凭证；出箱 received、原队列 delivered，网络发送一次。两阶段确认均有服务端持久证据，不能将此结果描述为手机后台或关机唤醒测试。
+
+回执通过后正式更新版本 3840dc6b-41f8-4652-bad6-0bf71ded17bf，BRIDGE_SELF_SIGNALS 与 ARU_BRIDGE_ACCEPT_SELF_SIGNALS 均为 true，DRIVE_PROMPT_SUGGEST=false。服务更新后测试回执与已送达状态完整保留。未强制改动状态、驱力或规则，尚未观察到自然生成 self_signal 的实机投递。
+
+完整事后备份含 aruOutbox、bridge、codes、oauth、prompts、state 与 38 条审计，SHA-256 校验通过。备份位于受忽略的本机私有目录。临时 OPERATIONS_TOKEN 已从线上以及两个默认部署 Secret 文件移除，私有恢复副本保留；旧凭据访问管理接口为 404，健康和机器鉴权桥接口继续正常。
+
+脱敏证据见 cloudflare/evidence/production-aru-bridge.json。没有修改 Host、Knock、其他 Worker、DNS、D1 或 OS，没有开通付费资源。个人低频免费额度内预计增量 0 美元/月；正常结算约 96 次 Alarm/日，另有每小时修复 Cron。每条已入箱但未确认的消息最多每 5 分钟重试至原 TTL；持续故障时会增加 Alarm、出站请求和 SQLite 写入，不能用正常场景估算保证永不超额。
+
+仍需后续实测：自然驱力提示、接收端离线恢复、手机后台机会和 Mac 真正关机期间访问。当前 Host 的 home-mac 依赖仍存在；若需 Mac 关机后仍可主动递交，需要另行规划独立常在线 Aru 收件 Host，本次没有迁移它。
+
+上线后读取的延迟指标快照（当天 10:30 UTC 起）显示独立 Worker 126 次成功 fetch、4 次成功 Cron、1 次客户端断开，Worker errors 为 0；DO 19 次成功 Alarm，另有 4 条 alarm clientDisconnected 和 1 条 HTTP clientDisconnected。SQLite 读 1,641 行、写 178 行、48 KiB，CPU/内存超限和 fatalInternalErrors 为 0。包含调试 SSE 主动取消，不能宣称平台零错误；不是整月账单或纯新增桥用量。证据见 production-aru-resources.json。
