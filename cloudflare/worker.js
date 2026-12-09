@@ -48,6 +48,10 @@ export default {
     try {
       const url = new URL(request.url);
       if (url.protocol !== 'https:') return error(403);
+      if ((url.pathname === '/mcp' || url.pathname.startsWith('/mcp/')) && request.headers.has('origin')) {
+        const allowed = new Set([env.OAUTH_PUBLIC_BASE_URL, ...String(env.MCP_ALLOWED_ORIGINS ?? '').split(',')]);
+        if (!allowed.has(request.headers.get('origin'))) return error(403);
+      }
       if (url.pathname.startsWith('/_ops/') && !authorized(request, env.OPERATIONS_TOKEN)) return error(404);
       return await singleton(env).fetch(request);
     } catch {

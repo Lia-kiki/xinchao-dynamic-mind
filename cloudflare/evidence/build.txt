@@ -3,11 +3,9 @@
 > wrangler deploy --dry-run
 
 
- ⛅️ wrangler 4.171.1
-────────────────────
-
-Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
-Total Upload: 294.47 KiB / gzip: 78.42 KiB
+ ⛅️ wrangler 4.171.1 (update available 4.172.1)
+───────────────────────────────────────────────
+Total Upload: 295.96 KiB / gzip: 78.80 KiB
 Your Worker has access to the following bindings:
 Binding                                            Resource                  
 env.MIND (Mind)                                    Durable Object            

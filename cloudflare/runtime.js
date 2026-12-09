@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { basename } from 'node:path';
 import { BridgeQueue } from '../src/bridge-queue.js';
 import { DashboardAuth } from '../src/dashboard-auth.js';
@@ -19,6 +20,36 @@ class SqlOAuth extends OAuthProvider {
     this.state = this.batch.get('oauth', this.state);
     this.codes = new Map(this.batch.get('codes', []));
     this.cleanup();
+  }
+
+  authorizationServerMetadata() {
+    return { ...super.authorizationServerMetadata(), revocation_endpoint: this.baseUrl + '/oauth/revoke' };
+  }
+
+  async handle(request, response, url) {
+    if (!this.enabled || request.method !== 'POST' || url.pathname !== '/oauth/revoke') {
+      return super.handle(request, response, url);
+    }
+    let raw = '';
+    for await (const chunk of request) raw += chunk;
+    let body;
+    try {
+      body = request.headers['content-type']?.includes('application/json')
+        ? JSON.parse(raw) : Object.fromEntries(new URLSearchParams(raw));
+    } catch {
+      response.writeHead(400, { 'Content-Type': 'application/json' });
+      response.end(JSON.stringify({ error: 'invalid_request' }));
+      return true;
+    }
+    const hash = createHash('sha256').update(String(body?.token ?? '')).digest('hex');
+    // Unknown tokens and client mismatches are indistinguishable.
+    for (const registry of [this.state.accessTokens, this.state.refreshTokens]) {
+      if (registry[hash] && registry[hash].clientId === body?.client_id) delete registry[hash];
+    }
+    await this.persist();
+    response.writeHead(200, { 'Cache-Control': 'no-store' });
+    response.end();
+    return true;
   }
 
   // The batch commits token rotation and code consumption together, including

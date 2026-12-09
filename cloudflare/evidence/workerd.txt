@@ -2,19 +2,20 @@
 > test
 > node --test checks/integration.mjs checks/idle.mjs
 
-✔ two real one-minute alarms without requests, including rearm (125312.052916ms)
-✔ OAuth across restarts, HTTP MCP, independent concurrent duplicate requests and windows (608.474833ms)
-✔ replay 99 scheduled slots crossing dawn, midnight and sleep with expired handoff (154.838416ms)
-✔ dashboard, durable bridge queue, SSE IDs, acknowledgement, temporary context and audit (238.166ms)
-✔ file migration, partial upload resume, non-overwrite and logical backup restore (271.156584ms)
-✔ self_signal with imported prompts and durable cooldown, no suggested actions (162.240334ms)
-✔ SQLite fault rolls back documents and audit together, missing alarm is repaired (147.91275ms)
-✔ separate operator capability, fail-closed configuration, migrations and settings (288.422875ms)
-ℹ tests 8
+✔ two real one-minute alarms without requests, including rearm (125319.863708ms)
+✔ OAuth across restarts, HTTP MCP, independent concurrent duplicate requests and windows (593.483833ms)
+✔ replay 99 scheduled slots crossing dawn, midnight and sleep with expired handoff (170.229083ms)
+✔ dashboard, durable bridge queue, SSE IDs, acknowledgement, temporary context and audit (243.568833ms)
+✔ file migration, partial upload resume, non-overwrite and logical backup restore (247.756792ms)
+✔ self_signal with imported prompts and durable cooldown, no suggested actions (145.807834ms)
+✔ SQLite fault rolls back documents and audit together, missing alarm is repaired (145.803625ms)
+✔ separate operator capability, fail-closed configuration, migrations and settings (276.808667ms)
+✔ MCP rejects hostile origins and OAuth revocation survives restart (285.905334ms)
+ℹ tests 9
 ℹ suites 0
-ℹ pass 8
+ℹ pass 9
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 125658.953
+ℹ duration_ms 125701.716667

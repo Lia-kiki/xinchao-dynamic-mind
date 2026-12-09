@@ -273,3 +273,20 @@ test('separate operator capability, fail-closed configuration, migrations and se
   const disabled = await harness(t, { OPERATIONS_TOKEN: '' });
   assert.equal((await disabled.request('/_ops/export')).status, 404);
 });
+
+test('MCP rejects hostile origins and OAuth revocation survives restart', async t => {
+  const app = await harness(t);
+  await app.init();
+  const auth = bearer(app.env.SERVICE_TOKEN);
+  await app.json('/mcp', mcp('initialize'), { ...auth, origin: 'https://evil.example' }, 403);
+  await app.json('/mcp', mcp('initialize'), { ...auth, origin });
+  const token = await authorize(app);
+  const clientId = Object.keys((await app.ops('export')).documents.oauth.clients)[0];
+  await app.json('/mcp', mcp('initialize'), bearer(token));
+  await app.request('/oauth/revoke', { token, client_id: 'wrong-client' });
+  await app.json('/mcp', mcp('initialize'), bearer(token));
+  assert.equal((await app.request('/oauth/revoke', { token, client_id: clientId })).status, 200);
+  await app.restart();
+  await app.json('/mcp', mcp('initialize'), bearer(token), 401);
+  assert.equal((await app.request('/oauth/revoke', { token: 'unknown', client_id: clientId })).status, 200);
+});
