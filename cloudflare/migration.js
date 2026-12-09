@@ -16,7 +16,7 @@ export const files = {
   heartbeat: 'heartbeat.json',
 };
 const maps = ['codes', 'sessions', 'failures', 'lines', 'offsets'];
-const names = new Set([...Object.keys(files), ...maps, 'shown']);
+const names = new Set([...Object.keys(files), ...maps, 'shown', 'aruOutbox']);
 const settings = new Set(['prompts', 'drive-pool.json', 'drive-mute.json', 'scripts-manifest.txt', 'dreamPrompt', 'heartbeat']);
 
 function validDocuments(data, allowed) {

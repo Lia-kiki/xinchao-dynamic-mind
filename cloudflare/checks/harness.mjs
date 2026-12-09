@@ -17,7 +17,7 @@ export const origin = 'https://mind.example.test';
 export const secret = () => randomBytes(32).toString('hex');
 export const bearer = token => ({ authorization: 'Bearer ' + token });
 
-export async function harness(t, overrides = {}, fault = false) {
+export async function harness(t, overrides = {}, fault = false, extraWorker = {}) {
   const directory = await mkdtemp(join(tmpdir(), 'mind-free-'));
   const env = {
     MCP_ENABLED: 'true', SERVICE_TOKEN: secret(), OPERATIONS_TOKEN: secret(),
@@ -25,13 +25,13 @@ export async function harness(t, overrides = {}, fault = false) {
     DASHBOARD_ENABLED: 'true', DASHBOARD_PUBLIC_BASE_URL: origin, DASHBOARD_ACCESS_TOKEN: secret(),
     BRIDGE_ENABLED: 'true', BRIDGE_MACHINE_TOKEN: secret(), SHADOW_MODE: 'true', ...overrides,
   };
-  const options = convertV4MiniflareOptions({
-    workers: [{ name: 'mind-test', script: fault ? bundle(true) : script, modules: true, bindings: env,
+  const options = () => convertV4MiniflareOptions({
+    workers: [{ ...extraWorker, name: 'mind-test', script: fault ? bundle(true) : script, modules: true, bindings: env,
       compatibilityDate: '2026-11-20', compatibilityFlags: ['nodejs_compat'],
       durableObjects: { MIND: { className: 'Mind', useSQLite: true } } }],
     host: '127.0.0.1', resourcePersistencePath: directory,
   });
-  let mf = new Miniflare(options);
+  let mf = new Miniflare(options());
   t.after(async () => {
     await mf.dispose();
     await rm(directory, { recursive: true, force: true });
@@ -51,9 +51,10 @@ export async function harness(t, overrides = {}, fault = false) {
     env, request, json, ops, directory,
     init: (data = { fresh: true }) => ops('initialize', data, 201),
     api: (path, body) => json('/v1/' + path, body, bearer(env.SERVICE_TOKEN)),
-    async restart() {
+    async restart(next = {}) {
       await mf.dispose();
-      mf = new Miniflare(options);
+      Object.assign(env, next);
+      mf = new Miniflare(options());
     },
   };
 }

@@ -5,16 +5,21 @@
 
  ⛅️ wrangler 4.171.1 (update available 4.172.1)
 ───────────────────────────────────────────────
-Total Upload: 296.21 KiB / gzip: 78.88 KiB
+Total Upload: 311.06 KiB / gzip: 83.19 KiB
 Your Worker has access to the following bindings:
-Binding                                                                       Resource
-env.MIND (Mind)                                                               Durable Object
-env.MCP_ENABLED ("true")                                                      Environment Variable
-env.OAUTH_PUBLIC_BASE_URL ("https://xinchao-mind-free.qianran-lu....")        Environment Variable
-env.OAUTH_ENABLED ("true")                                                    Environment Variable
-env.SHADOW_MODE ("true")                                                      Environment Variable
-env.SETTLE_INTERVAL_MINUTES ("15")                                            Environment Variable
-env.SETTLE_TIME_ZONE ("Asia/Shanghai")                                        Environment Variable
-env.INTERACTION_TIME_ZONE ("Asia/Shanghai")                                   Environment Variable
+Binding                                                                              Resource
+env.MIND (Mind)                                                                      Durable Object
+env.MCP_ENABLED ("true")                                                             Environment Variable
+env.BRIDGE_ENABLED ("true")                                                          Environment Variable
+env.BRIDGE_SELF_SIGNALS ("false")                                                    Environment Variable
+env.ARU_BRIDGE_ENABLED ("true")                                                      Environment Variable
+env.ARU_BRIDGE_ACCEPT_SELF_SIGNALS ("false")                                         Environment Variable
+env.DRIVE_PROMPT_SUGGEST ("false")                                                   Environment Variable
+env.OAUTH_PUBLIC_BASE_URL ("https://xinchao-mind-free.qianran-lu....")               Environment Variable
+env.OAUTH_ENABLED ("true")                                                           Environment Variable
+env.SHADOW_MODE ("true")                                                             Environment Variable
+env.SETTLE_INTERVAL_MINUTES ("15")                                                   Environment Variable
+env.SETTLE_TIME_ZONE ("Asia/Shanghai")                                               Environment Variable
+env.INTERACTION_TIME_ZONE ("Asia/Shanghai")                                          Environment Variable
 
 --dry-run: exiting now.

@@ -15,6 +15,11 @@
   "triggers": { "crons": ["17 * * * *"] },
   "vars": {
     "MCP_ENABLED": "true",
+    "BRIDGE_ENABLED": "true",
+    "BRIDGE_SELF_SIGNALS": "false",
+    "ARU_BRIDGE_ENABLED": "true",
+    "ARU_BRIDGE_ACCEPT_SELF_SIGNALS": "false",
+    "DRIVE_PROMPT_SUGGEST": "false",
     "OAUTH_PUBLIC_BASE_URL": "https://xinchao-mind-free.qianran-lu.workers.dev",
     "OAUTH_ENABLED": "true",
     "SHADOW_MODE": "true",

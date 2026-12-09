@@ -1,41 +1,71 @@
 
 > test
-> node --test checks/integration.mjs checks/idle.mjs
+> node --test checks/integration.mjs checks/idle.mjs checks/aru.mjs
 
+✔ Workers encryption matches the official Aru v2 plaintext and GCM framing (3.2555ms)
 alarm_started { retryCount: 0, isRetry: false }
-alarm_completed { ticks: 1, nextAt: 1796817110708 }
+alarm_completed { ticks: 0, nextAt: 1796831068323 }
+✔ mailbox acceptance stays pending; only bound OAuth plus nonce ACKs once after restart (387.038541ms)
 alarm_started { retryCount: 0, isRetry: false }
-alarm_completed { ticks: 2, nextAt: 1796817170708 }
-✔ two real one-minute alarms without requests, including rearm (125316.936291ms)
-✔ OAuth across restarts, HTTP MCP, independent concurrent duplicate requests and windows (597.724083ms)
+aru_submission_retry_scheduled
+alarm_completed { ticks: 0, nextAt: 1796831068699 }
+aru_submission_retry_scheduled
+✔ ambiguous HTTP failure retries immutable ciphertext after restart and rejects expired receipts (203.704875ms)
 alarm_started { retryCount: 0, isRetry: false }
-alarm_completed { ticks: 8, nextAt: 1796735961039 }
+alarm_completed { ticks: 0, nextAt: 1796831068900 }
 alarm_started { retryCount: 0, isRetry: false }
-alarm_completed { ticks: 24, nextAt: 1796750361039 }
+alarm_completed { ticks: 0, nextAt: 1796831068900 }
 alarm_started { retryCount: 0, isRetry: false }
-alarm_completed { ticks: 40, nextAt: 1796764761039 }
+alarm_completed { ticks: 0, nextAt: 1796831068900 }
 alarm_started { retryCount: 0, isRetry: false }
-alarm_completed { ticks: 56, nextAt: 1796779161039 }
+alarm_completed { ticks: 0, nextAt: 1796831068900 }
 alarm_started { retryCount: 0, isRetry: false }
-alarm_completed { ticks: 72, nextAt: 1796793561039 }
+alarm_completed { ticks: 0, nextAt: 1796831068900 }
+✔ new due delivery is not starved by four already-submitted items (131.734666ms)
 alarm_started { retryCount: 0, isRetry: false }
-alarm_completed { ticks: 88, nextAt: 1796807961039 }
+alarm_completed { ticks: 0, nextAt: 1796831069033 }
+✔ outbox backup restores all metadata; a changed destination fails closed (265.937958ms)
 alarm_started { retryCount: 0, isRetry: false }
-alarm_completed { ticks: 99, nextAt: 1796817861039 }
-✔ replay 99 scheduled slots crossing dawn, midnight and sleep with expired handoff (162.762833ms)
-✔ dashboard, durable bridge queue, SSE IDs, acknowledgement, temporary context and audit (242.998834ms)
-✔ file migration, partial upload resume, non-overwrite and logical backup restore (244.821583ms)
+aru_submission_retry_scheduled
+alarm_completed { ticks: 0, nextAt: 1796831069298 }
+aru_submission_retry_scheduled
+aru_submission_retry_scheduled
+✔ redirects and mismatched mailbox acknowledgements fail closed (111.66275ms)
+✔ self_signal requires receiver opt-in independently of the server switch (176.319125ms)
 alarm_started { retryCount: 0, isRetry: false }
-alarm_completed { ticks: 1, nextAt: 1796817831690 }
-✔ self_signal with imported prompts and durable cooldown, no suggested actions (151.493125ms)
-✔ SQLite fault rolls back documents and audit together, missing alarm is repaired (142.834292ms)
-✔ separate operator capability, fail-closed configuration, migrations and settings (273.630959ms)
-✔ MCP rejects hostile origins and OAuth revocation survives restart (285.558958ms)
-ℹ tests 9
+alarm_completed { ticks: 1, nextAt: 1796830288422 }
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 2, nextAt: 1796830348422 }
+✔ two real one-minute alarms without requests, including rearm (125168.642ms)
+✔ OAuth across restarts, HTTP MCP, independent concurrent duplicate requests and windows (480.425834ms)
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 8, nextAt: 1796749138776 }
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 24, nextAt: 1796763538776 }
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 40, nextAt: 1796777938776 }
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 56, nextAt: 1796792338776 }
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 72, nextAt: 1796806738776 }
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 88, nextAt: 1796821138776 }
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 99, nextAt: 1796831038776 }
+✔ replay 99 scheduled slots crossing dawn, midnight and sleep with expired handoff (171.035042ms)
+✔ dashboard, durable bridge queue, SSE IDs, acknowledgement, temporary context and audit (270.705125ms)
+✔ file migration, partial upload resume, non-overwrite and logical backup restore (266.272125ms)
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 1, nextAt: 1796831009484 }
+✔ self_signal with imported prompts and durable cooldown, no suggested actions (159.226333ms)
+✔ SQLite fault rolls back documents and audit together, missing alarm is repaired (152.6075ms)
+✔ separate operator capability, fail-closed configuration, migrations and settings (273.936708ms)
+✔ MCP rejects hostile origins and OAuth revocation survives restart (391.380375ms)
+ℹ tests 16
 ℹ suites 0
-ℹ pass 9
+ℹ pass 16
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 125619.476458
+ℹ duration_ms 125441.567167

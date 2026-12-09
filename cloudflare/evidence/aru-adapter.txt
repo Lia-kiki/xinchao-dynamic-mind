@@ -1,0 +1,38 @@
+✔ Workers encryption matches the official Aru v2 plaintext and GCM framing (3.069458ms)
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 0, nextAt: 1796831979623 }
+✔ mailbox acceptance stays pending; only bound OAuth plus nonce ACKs once after restart (502.272ms)
+alarm_started { retryCount: 0, isRetry: false }
+aru_submission_retry_scheduled
+alarm_completed { ticks: 0, nextAt: 1796831980115 }
+aru_submission_retry_scheduled
+✔ ambiguous HTTP failure retries immutable ciphertext after restart and rejects expired receipts (199.697666ms)
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 0, nextAt: 1796831980315 }
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 0, nextAt: 1796831980315 }
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 0, nextAt: 1796831980315 }
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 0, nextAt: 1796831980315 }
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 0, nextAt: 1796831980315 }
+✔ new due delivery is not starved by four already-submitted items (124.964875ms)
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 0, nextAt: 1796831980442 }
+✔ outbox backup restores all metadata; a changed destination fails closed (252.488416ms)
+alarm_started { retryCount: 0, isRetry: false }
+aru_submission_retry_scheduled
+alarm_completed { ticks: 0, nextAt: 1796831980693 }
+aru_submission_retry_scheduled
+aru_submission_retry_scheduled
+✔ redirects and mismatched mailbox acknowledgements fail closed (98.090791ms)
+✔ self_signal requires receiver opt-in independently of the server switch (167.19ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1600.416208

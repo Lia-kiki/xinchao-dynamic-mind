@@ -1,0 +1,22 @@
+✔ loads a safe bridge configuration (1.378041ms)
+✔ loads a cross-platform webhook injector (0.122375ms)
+✔ check mode does not require an injector (0.296583ms)
+✔ rejects insecure remote URLs and short tokens (0.370042ms)
+✔ self signals are opt-in (0.148542ms)
+✔ delivers one JSON line without shell or bridge token (3.587792ms)
+✔ webhook mode requires a matching delivery acknowledgement (15.891917ms)
+✔ parses delivery notifications and runtime envelopes (0.958541ms)
+✔ rejects mismatched delivery IDs and oversized messages (0.266417ms)
+✔ rejects autonomous AI content because the bridge is user-interaction only (0.080666ms)
+✔ self_signal is rejected by default and accepted only when opted in (0.142417ms)
+✔ runs a delivery serially and ACKs only after injector acceptance (38.942416ms)
+✔ parses split SSE chunks, comments, and multiline data (0.940792ms)
+✔ flushes a final event at EOF (0.103584ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.738334

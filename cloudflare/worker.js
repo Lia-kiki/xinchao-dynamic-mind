@@ -1,3 +1,5 @@
+import { loadAru, nextAruAt, dispatchAru } from './aru-adapter.js';
+import { BridgeQueue } from '../src/bridge-queue.js';
 import { DurableObject } from 'cloudflare:workers';
 import { timingSafeEqual } from 'node:crypto';
 import { Buffer } from 'node:buffer';
@@ -29,6 +31,7 @@ function configuration(env) {
       required.some(value => !value || value.length < 32 || /^(replace-with|<redacted>)/i.test(value))) {
     throw new Error('Invalid or reused secret');
   }
+  config.aru = loadAru(env, config);
   return config;
 }
 
@@ -88,11 +91,12 @@ export class Mind extends DurableObject {
   async arm() {
     const schedule = this.schedule();
     if (!schedule) return;
+    const dueAt = Math.min(schedule.nextAt, nextAruAt(this.storage, this.config));
     const alarm = await this.storage.getAlarm();
     // An overdue alarm may already be queued. Rescheduling it on each HTTP
     // request can starve it during a long replay.
-    if (alarm === null || (alarm > Date.now() && alarm > schedule.nextAt)) {
-      await this.storage.setAlarm(Math.max(Date.now() + 1, schedule.nextAt));
+    if (alarm === null || (alarm > Date.now() && alarm > dueAt)) {
+      await this.storage.setAlarm(Math.max(Date.now() + 1, dueAt));
     }
   }
 
@@ -124,7 +128,7 @@ export class Mind extends DurableObject {
     console.info('alarm_started', { retryCount: info.retryCount ?? 0, isRetry: info.isRetry ?? false });
     return this.serial(async () => {
       try {
-        await this.advance();
+        if (await this.advance()) await dispatchAru(this.storage, this.config);
       } catch {
         await this.storage.setAlarm(Date.now() + 30000);
         console.warn('cycle_retry_scheduled');
@@ -151,6 +155,18 @@ export class Mind extends DurableObject {
         let input;
         try { input = JSON.parse(text || '{}'); } catch { return error(400); }
         if (!input || typeof input !== 'object') return error(400);
+        if (path === '/_ops/bridge/enqueue' && request.method === 'POST' && this.config.aru?.enabled) {
+          if (typeof input.event_id !== 'string' || typeof input.message !== 'string'
+              || input.message.length > 4096) return error(400);
+          const batch = new Batch(this.storage);
+          const q = new BridgeQueue(null, this.config.bridge,
+            batch.store('bridge', { schemaVersion: 1, deliveries: [] }));
+          const queued = await q.enqueue({ eventId: input.event_id, reason: 'user_note',
+            message: input.message, ttlHours: 1 });
+          batch.commit();
+          await this.arm();
+          return Response.json({ deliveryId: queued.delivery.id, duplicate: queued.duplicate });
+        }
         const result = operations(this.storage, path, request.method, input, this.interval);
         await this.arm();
         return result;
@@ -163,6 +179,7 @@ export class Mind extends DurableObject {
       const service = await runtimeFor(batch, this.config, response => subscribe(this.storage, this.config, response));
       const result = await route(service, request, text);
       service.commit();
+      await this.arm();
       return result;
     });
   }

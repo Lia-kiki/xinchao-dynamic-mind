@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { receiptTool, receiveAru, aruTools } from './aru-adapter.js';
 import { basename } from 'node:path';
 import { BridgeQueue } from '../src/bridge-queue.js';
 import { DashboardAuth } from '../src/dashboard-auth.js';
@@ -134,6 +135,18 @@ export async function runtimeFor(batch, config, subscribe) {
       const value = batch.get(name, null);
       if (value === null) throw new Error('Optional file absent');
       return typeof value === 'string' ? value : JSON.stringify(value);
+    },
+    additionalTools: request => aruTools(config, oauth, request),
+    async mcpExtension(payload, { request }) {
+      if (!config.aru?.enabled || payload?.jsonrpc !== '2.0' || payload?.method !== 'tools/call'
+          || payload?.params?.name !== receiptTool.name || payload.id === undefined
+          || (payload.id !== null && !['string', 'number'].includes(typeof payload.id))) return null;
+      let value;
+      let isError = false;
+      try { value = await receiveAru(batch, config, oauth, request, payload.params.arguments); }
+      catch { value = { error: '收件确认被拒绝，请核对窗口实际收到的有效凭证。' }; isError = true; }
+      return { status: 200, body: { jsonrpc: '2.0', id: payload.id,
+        result: { content: [{ type: 'text', text: JSON.stringify(value) }], structuredContent: value, isError } } };
     },
     publicError: 'invalid request',
     log(event) {

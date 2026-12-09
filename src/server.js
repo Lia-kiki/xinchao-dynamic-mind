@@ -886,7 +886,8 @@ export async function createService(config, runtime = {}) {
         }
         const payload = await body(request);
         const sessionId = transportSessionId(request, payload?.method === 'initialize');
-        const result = await handleMcpMessage(payload, {
+        const extension = await runtime.mcpExtension?.(payload, { request, sessionId });
+        const result = extension ?? await handleMcpMessage(payload, {
           defaultSessionId: sessionId,
           context: async (args) => {
             if (!config.context.enabled) throw new Error('心潮 Context Envelope 当前未启用');
@@ -909,6 +910,11 @@ export async function createService(config, runtime = {}) {
           boardPost: async ({ content }) => postBoardMessage(config, content),
           boardRead: async ({ limit, query }) => readBoardMessages(config, { limit, query }),
         });
+        if (payload?.method === 'tools/list' && result.body?.result?.tools && runtime.additionalTools) {
+          const additions = typeof runtime.additionalTools === 'function'
+            ? runtime.additionalTools(request) : runtime.additionalTools;
+          result.body.result.tools.push(...additions);
+        }
         if (payload?.method === 'initialize' || payload?.method === 'tools/call') {
           log('mcp_request', {
             method: payload.method,
