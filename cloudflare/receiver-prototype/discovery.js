@@ -1,7 +1,11 @@
-export function manifest(origin, serverId, relay) {
+export function mailboxDisplayName(env) {
+  return String(env.MAILBOX_DISPLAY_NAME || '心潮独立云端邮箱（仅收件）').trim().slice(0, 64);
+}
+
+export function manifest(origin, serverId, relay, displayName = '心潮独立云端邮箱（仅收件）') {
   return {
     schema: 'aru.selfhost.manifest.v1', serverId, nodeKind: 'vps',
-    displayName: '心潮独立云端邮箱（仅收件）', serverVersion: 'stub-0.30',
+    displayName, serverVersion: 'stub-0.30',
     minClientVersion: '1.0',
     networkAddress: { mode: 'fixed', url: origin, status: 'configured' },
     transportProfiles: [{ id: 'primary', kind: 'public-https', baseUrl: origin, priority: 10 }],

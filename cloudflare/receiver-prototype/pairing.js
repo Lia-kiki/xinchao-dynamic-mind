@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { audit } from './schema.js';
+import { mailboxDisplayName } from './discovery.js';
 const sha = s => createHash('sha256').update(s).digest('hex');
 const equal = (a,b) => typeof a === 'string' && typeof b === 'string' && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 const reply = (x,status=200) => Response.json(x,{status,headers:{'Cache-Control':'no-store'}});
@@ -48,7 +49,7 @@ export async function pairingRoute(box,request,url,readBody) {
     const d=sql.exec('SELECT * FROM devices WHERE hash=?',sha(value)).toArray()[0];
     const auth=!value?'credential.missing':!d?'credential.unknown':d.revoked?'credential.revoked':'ok';
     return reply({schema:'aru.selfhost.diagnostics.v1',serverId:sql.exec('SELECT serverId FROM schema_info').one().serverId,
-      displayName:'心潮独立云端邮箱（仅收件）',serverVersion:'stub-0.30',serverTime:Date.now(),manifest:'ok',auth,
+      displayName:mailboxDisplayName(box.env),serverVersion:'stub-0.30',serverTime:Date.now(),manifest:'ok',auth,
       networkAddress:{mode:'fixed',url:url.origin,status:'configured'},capabilities:[{id:'external-wake-bridge',enabled:true}],
       deviceCount:sql.exec('SELECT COUNT(*) AS n FROM devices WHERE revoked IS NULL').one().n});
   }

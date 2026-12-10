@@ -4,7 +4,7 @@ import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { pairingRoute, pairingOperation } from './pairing.js';
 import { migrate, audit } from './schema.js';
-import { manifest } from './discovery.js';
+import { manifest, mailboxDisplayName } from './discovery.js';
 import { operations, restoring, pruneTransfers } from './operations.js';
 import { acceptanceRoute, prepareProbe, fireProbe } from './acceptance.js';
 
@@ -128,7 +128,7 @@ export class Mailbox extends DurableObject {
     const current = '/aru/v1/wake-bridge/endpoints/current';
     if (path === '/health' && method === 'GET') return reply({ ok: true, service: 'aru-cloud-mailbox', schema: this.sql.exec('SELECT version FROM schema_info').one().version });
     if (path === '/.well-known/aru.json' && method === 'GET') return reply(manifest(url.origin,
-      this.sql.exec('SELECT serverId FROM schema_info').one().serverId, this.env.RELAY_BASE_URL));
+      this.sql.exec('SELECT serverId FROM schema_info').one().serverId, this.env.RELAY_BASE_URL, mailboxDisplayName(this.env)));
     if (path.startsWith('/_ops/')) {
       if (!this.env.MAILBOX_OPERATIONS_TOKEN || this.env.MAILBOX_OPERATIONS_TOKEN.length < 32) return reply({ error: 'not found' }, 404);
       try { authorize(request, hash(this.env.MAILBOX_OPERATIONS_TOKEN)); } catch { return reply({ error: 'not found' }, 404); }

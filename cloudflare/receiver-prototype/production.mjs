@@ -17,7 +17,8 @@ async function app(t) {
   const dir = await mkdtemp(join(tmpdir(), 'aru-production-gates-'));
   const bindings = { MAILBOX_ENABLED: 'true', MAILBOX_PUBLIC_ORIGIN: origin,
     RELAY_BASE_URL: 'https://relay.example.test', REQUIRE_EXPIRY: 'true', REQUIRE_PAIRING: 'true',
-    STAGING_ACCEPTANCE: 'false', MAILBOX_INSTANCE: 'phone-live', MAILBOX_OPERATIONS_TOKEN: token() };
+    STAGING_ACCEPTANCE: 'false', MAILBOX_INSTANCE: 'phone-live', MAILBOX_OPERATIONS_TOKEN: token(),
+    MAILBOX_DISPLAY_NAME: '心潮正式云邮箱（无需 Mac）' };
   const settings = () => convertV4MiniflareOptions({ workers: [{ name: 'production-gates', script: code, modules: true,
     compatibilityDate: '2026-11-20', compatibilityFlags: ['nodejs_compat'], bindings,
     durableObjects: { MAILBOX: { className: 'Mailbox', useSQLite: true } },
@@ -42,6 +43,8 @@ async function app(t) {
 
 test('production entry rejects staging, fixture, foreign origin and unauthenticated management', async t => {
   const h = await app(t);
+  assert.equal((await h.request('/.well-known/aru.json')).displayName, '心潮正式云邮箱（无需 Mac）');
+  assert.equal((await h.request('/aru/v1/diagnostics')).displayName, '心潮正式云邮箱（无需 Mac）');
   for (const path of ['/_fixture/inspect', '/_fixture/provision', '/_acceptance', '/_acceptance/status', '/mcp', '/_ops/status']) {
     await h.request(path, { status: 404 });
   }
