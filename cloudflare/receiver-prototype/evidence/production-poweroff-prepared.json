@@ -1,0 +1,10 @@
+{
+  "preparedAt": "2026-12-10T12:20:22.035Z",
+  "code": "d55d447",
+  "mindDeploymentVersion": "2cb8e18b-53ac-4acd-b6ba-549725372932",
+  "dueAt": 1796906120270,
+  "expiresAt": 1796909720270,
+  "plannedMindBackupVerified": true,
+  "macOffTestCompleted": false,
+  "naturalSignalVerified": false
+}

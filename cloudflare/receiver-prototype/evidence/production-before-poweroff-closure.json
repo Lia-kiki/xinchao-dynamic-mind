@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-10T12:21:44.036Z",
+  "mind": {
+    "health": 200,
+    "managementWithOldToken": 404
+  },
+  "mailbox": {
+    "health": 200,
+    "managementWithOldToken": 404
+  },
+  "unauthorizedMcp": 401,
+  "plannedTestBackedUpBeforeClosure": true
+}
