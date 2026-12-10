@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:receiver": "node --test receiver-prototype/checks.mjs",
     "test": "node --test checks/integration.mjs checks/idle.mjs checks/aru.mjs",
     "build": "wrangler deploy --dry-run"
   },

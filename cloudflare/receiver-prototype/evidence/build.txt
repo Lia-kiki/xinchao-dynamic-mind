@@ -1,0 +1,11 @@
+
+ ⛅️ wrangler 4.171.1 (update available 4.172.1)
+───────────────────────────────────────────────
+Total Upload: 14.88 KiB / gzip: 4.57 KiB
+Your Worker has access to the following bindings:
+Binding                                                    Resource
+env.MAILBOX (Mailbox)                                      Durable Object
+env.ISOLATED_PROTOTYPE ("false")                           Environment Variable
+env.RELAY_BASE_URL ("https://relay.example.test")          Environment Variable
+
+--dry-run: exiting now.

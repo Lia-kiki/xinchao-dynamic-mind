@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-10",
+  "timezone": "Asia/Shanghai",
+  "baseline": "4f142da",
+  "branch": "codex/aru-cloud-receiver",
+  "environment": "local Miniflare/workerd, on-disk SQLite, synthetic phone and relay",
+  "tests": {
+    "upstream": 143,
+    "existingCloudflare": 16,
+    "cloudReceiver": 12,
+    "failures": 0
+  },
+  "dryRun": true,
+  "cloudDeploymentPerformed": false,
+  "realApnsSent": false,
+  "phoneConnectedToNewReceiver": false,
+  "macPhysicallyPoweredOff": false,
+  "productionSourceAndConfigUnchanged": true,
+  "productionHealthHttp": 200,
+  "billingSubscriptionReadHttp": 403,
+  "secretsScan": "exact existing credentials plus common patterns passed",
+  "gates": [
+    "source expiresAt propagation",
+    "native discovery and enrollment acceptance",
+    "production backup/restore and upgrade tooling",
+    "scheduled repair",
+    "real iOS foreground/background/force-quit acceptance"
+  ]
+}

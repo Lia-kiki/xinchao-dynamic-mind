@@ -1,0 +1,22 @@
+✔ official v2 sender -> durable mailbox -> simulated phone decryption; not an agent wake (132.988417ms)
+✔ native Host protocol oracle: registration update, POST, conflict, GET, ACK (81.795542ms)
+✔ phone offline, persistent reopen, concurrent duplicate admission and ACK tombstone (231.811917ms)
+✔ notification failure/lost response survives restart with the same HMAC identity (133.551084ms)
+✔ relay revoke/redirect pauses without leaks; authenticated registration repairs route (172.158917ms)
+✔ fetch/submit isolation, endpoint isolation, closed enrollment and bounded body errors (77.619708ms)
+✔ pagination survives ACK of previous cursor and transactional failures roll back (155.331209ms)
+✔ capacity refuses new admissions rather than evicting unread ciphertext (183.61525ms)
+✔ real Alarm makes notification progress without HTTP polling or a running Mac Host (276.733083ms)
+✔ complete mailbox snapshot restores into a new SQLite store, keeps retry identity, refuses overwrite (159.055583ms)
+✔ one-shot invitation enrollment is bounded, race-safe, restart-safe and never reopened by deletion (373.53725ms)
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 0, nextAt: 1796879110642 }
+✔ two independent workerd services: unchanged mind outbox -> cloud mailbox -> simulated phone -> OAuth receipt (247.9305ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2452.169209
