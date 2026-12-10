@@ -1,0 +1,35 @@
+{
+  "originalMindDeployments": [
+    {
+      "created": "2026-12-09T15:53:17.385161Z",
+      "versions": [
+        {
+          "version_id": "03c7d444-55da-4735-a422-f9f262da313f",
+          "percentage": 100
+        }
+      ]
+    }
+  ],
+  "xinchao-mind-free": [
+    {
+      "created": "2026-12-10T10:06:03.773161Z",
+      "versions": [
+        {
+          "version_id": "f8e360d3-ce64-4786-85cb-db300ca8be37",
+          "percentage": 100
+        }
+      ]
+    }
+  ],
+  "xinchao-aru-mailbox": [
+    {
+      "created": "2026-12-10T10:10:17.507694Z",
+      "versions": [
+        {
+          "version_id": "ca4ae441-df29-4b2c-9209-5d9739ccfa5e",
+          "percentage": 100
+        }
+      ]
+    }
+  ]
+}

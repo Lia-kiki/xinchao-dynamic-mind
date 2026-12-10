@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-10T10:09:46.202Z",
+  "worker": "xinchao-aru-mailbox",
+  "origin": "https://xinchao-aru-mailbox.qianran-lu.workers.dev",
+  "code": "90046a3",
+  "deployedVersion": "77655417-b91b-4c98-ba9a-4533e57ad496",
+  "healthHttp": 200,
+  "schema": 3,
+  "initialEndpoints": 0,
+  "initialPairedDevices": 0,
+  "stagingPageHttp": 404,
+  "stagingMcpHttp": 404,
+  "deliveryPaused": true,
+  "productionSenderSwitched": false
+}
