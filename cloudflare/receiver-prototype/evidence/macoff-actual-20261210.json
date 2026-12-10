@@ -1,0 +1,199 @@
+{
+  "collectedAt": 1796894442929,
+  "source": "actual isolated cloud acceptance API",
+  "assessment": {
+    "method": "user observation plus reboot and independent cloud timestamps; not hardware attestation",
+    "userReportedOff": true,
+    "rebootObserved": true,
+    "cloudAdmissionBeforeReboot": true,
+    "phoneAckBeforeReboot": true,
+    "aruReceiptBeforeReboot": true,
+    "evidenceSupportsMacOffTransport": true,
+    "evidenceSupportsMacOffProcessing": true
+  },
+  "status": {
+    "serverTime": 1796894443029,
+    "lastRepairAt": 1796894152823,
+    "repairCount": 43,
+    "probes": [
+      {
+        "observations": [],
+        "id": "probe-foreground-20261210-001",
+        "preparedAt": 1796883574948,
+        "fireAt": null,
+        "firedAt": null,
+        "observedByUser": null,
+        "evidence": {
+          "created": 1796883576827,
+          "ack": 1796883581639,
+          "hintAccepted": 1796883580088,
+          "expired": null,
+          "processed": 1796884081784,
+          "lastCode": null
+        }
+      },
+      {
+        "observations": [
+          {
+            "at": 1796891493512,
+            "mode": "background",
+            "macOff": true,
+            "notificationSeen": true,
+            "windowSeen": true
+          },
+          {
+            "at": 1796891500183,
+            "mode": "background",
+            "macOff": true,
+            "notificationSeen": true,
+            "windowSeen": true
+          },
+          {
+            "at": 1796892446232,
+            "mode": "background",
+            "macOff": true,
+            "notificationSeen": true,
+            "windowSeen": true
+          },
+          {
+            "at": 1796892446232,
+            "mode": "background",
+            "macOff": true,
+            "notificationSeen": true,
+            "windowSeen": true
+          },
+          {
+            "at": 1796892447678,
+            "mode": "offline-recovery",
+            "macOff": true,
+            "notificationSeen": true,
+            "windowSeen": true
+          },
+          {
+            "at": 1796892447678,
+            "mode": "offline-recovery",
+            "macOff": true,
+            "notificationSeen": true,
+            "windowSeen": true
+          },
+          {
+            "at": 1796892447679,
+            "mode": "offline-recovery",
+            "macOff": true,
+            "notificationSeen": true,
+            "windowSeen": true
+          },
+          {
+            "at": 1796892447682,
+            "mode": "offline-recovery",
+            "macOff": true,
+            "notificationSeen": true,
+            "windowSeen": true
+          },
+          {
+            "at": 1796892470952,
+            "mode": "offline-recovery",
+            "macOff": true,
+            "notificationSeen": false,
+            "windowSeen": false
+          }
+        ],
+        "id": "probe-macoff-20261210-001",
+        "preparedAt": 1796888054179,
+        "fireAt": null,
+        "firedAt": 1796891462261,
+        "observedByUser": {
+          "at": 1796892470952,
+          "mode": "offline-recovery",
+          "macOff": true,
+          "notificationSeen": false,
+          "windowSeen": false
+        },
+        "evidence": {
+          "created": 1796891462261,
+          "ack": 1796892923574,
+          "hintAccepted": 1796892829771,
+          "expired": null,
+          "processed": 1796892948369,
+          "lastCode": null
+        }
+      },
+      {
+        "observations": [
+          {
+            "at": 1796892549718,
+            "mode": "force-quit",
+            "macOff": true,
+            "notificationSeen": true,
+            "windowSeen": false
+          }
+        ],
+        "id": "probe-forcequit-20261210-001",
+        "preparedAt": 1796888056504,
+        "fireAt": null,
+        "firedAt": 1796892527326,
+        "observedByUser": {
+          "at": 1796892549718,
+          "mode": "force-quit",
+          "macOff": true,
+          "notificationSeen": true,
+          "windowSeen": false
+        },
+        "evidence": {
+          "created": 1796892527326,
+          "ack": 1796892924086,
+          "hintAccepted": 1796892830259,
+          "expired": null,
+          "processed": 1796892999944,
+          "lastCode": null
+        }
+      },
+      {
+        "observations": [
+          {
+            "at": 1796892518973,
+            "mode": "offline-recovery",
+            "macOff": true,
+            "notificationSeen": false,
+            "windowSeen": false
+          }
+        ],
+        "id": "probe-offline-20261210-001",
+        "preparedAt": 1796888059547,
+        "fireAt": 1796892028502,
+        "firedAt": 1796892028503,
+        "observedByUser": {
+          "at": 1796892518973,
+          "mode": "offline-recovery",
+          "macOff": true,
+          "notificationSeen": false,
+          "windowSeen": false
+        },
+        "evidence": {
+          "created": 1796892028503,
+          "ack": 1796892923827,
+          "hintAccepted": 1796892830103,
+          "expired": null,
+          "processed": 1796892968290,
+          "lastCode": null
+        }
+      },
+      {
+        "observations": [],
+        "id": "probe-expiry-20261210-001",
+        "preparedAt": 1796888061201,
+        "fireAt": 1796892029072,
+        "firedAt": 1796892031532,
+        "observedByUser": null,
+        "evidence": {
+          "created": 1796892031532,
+          "ack": null,
+          "hintAccepted": 1796892032481,
+          "expired": 1796892049072,
+          "processed": null,
+          "lastCode": "expired"
+        }
+      }
+    ]
+  }
+}
