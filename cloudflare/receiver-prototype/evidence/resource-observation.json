@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-10T09:42:23.691439+00:00",
+  "scope": "isolated mailbox Worker only, UTC day to collection time",
+  "sampledDataset": true,
+  "notBillingTotals": true,
+  "http": 200,
+  "data": {
+    "viewer": {
+      "accounts": [
+        {
+          "workersInvocationsAdaptive": [
+            {
+              "sum": {
+                "errors": 0,
+                "requests": 290,
+                "subrequests": 290
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

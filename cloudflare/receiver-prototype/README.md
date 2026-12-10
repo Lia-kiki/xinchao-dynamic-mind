@@ -1,6 +1,6 @@
 # Independent Aru cloud mailbox candidate
 
-Continues the isolated prototype on `codex/aru-cloud-receiver`. See [deployment and acceptance](../../docs/ARU-CLOUD-RECEIVER-ACCEPTANCE.md) and [the original investigation](../../docs/ARU-CLOUD-RECEIVER-STUDY.md).
+Continues the isolated prototype on `codex/aru-cloud-receiver`. See [production cutover checklist](../../docs/ARU-CLOUD-RECEIVER-CUTOVER.md), [deployment and acceptance](../../docs/ARU-CLOUD-RECEIVER-ACCEPTANCE.md) and [the original investigation](../../docs/ARU-CLOUD-RECEIVER-STUDY.md).
 
 From `cloudflare/`:
 

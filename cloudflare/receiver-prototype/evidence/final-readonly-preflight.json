@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-10T09:42:00.039Z",
+  "readOnly": true,
+  "transport": "Node fetch through existing local proxy",
+  "inventoryHttp": 200,
+  "existingWorkerModificationTimesUnchanged": true,
+  "existingWorkersCompared": 5,
+  "pythonNetworkPathHttp": 403,
+  "healthHttp": 200,
+  "operationsClosedHttp": 404,
+  "unauthorizedAcceptanceHttp": 401,
+  "acceptanceHttp": 200,
+  "repairCount": 48,
+  "lastRepairAt": 1796895652723,
+  "processedTests": 4,
+  "existingMindHealthHttp": 200,
+  "billingUsageMeasured": false
+}

@@ -1,0 +1,40 @@
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mFailed to write to log file Error: EPERM: operation not permitted, open '/Users/lia/Library/Preferences/.wrangler/logs/wrangler-2026-12-10_09-38-23_596.log'[0m
+
+      at async open (node:internal/fs/promises:1345:25)
+      at async writeFile (node:internal/fs/promises:1972:14)
+      at async /Users/lia/Documents/ChatGPT/xinchao-dynamic-mind-cloudflare/cloudflare/node_modules/wrangler/wrangler-dist/cli.js:25421:4
+      at async Mutex.runWith (/Users/lia/Documents/ChatGPT/xinchao-dynamic-mind-cloudflare/cloudflare/node_modules/miniflare/dist/src/index.js:24405:20)
+      at async appendToDebugLogFile (/Users/lia/Documents/ChatGPT/xinchao-dynamic-mind-cloudflare/cloudflare/node_modules/wrangler/wrangler-dist/cli.js:25418:2) {
+    errno: -1,
+    code: 'EPERM',
+    syscall: 'open',
+    path: '/Users/lia/Library/Preferences/.wrangler/logs/wrangler-2026-12-10_09-38-23_596.log'
+  }
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mWould have written: [0m
+
+  --- 2026-12-10T09:38:23.596Z debug
+  🪵  Writing logs to "/Users/lia/Library/Preferences/.wrangler/logs/wrangler-2026-12-10_09-38-23_596.log"
+  ---
+  
+
+
+
+ ⛅️ wrangler 4.171.1
+────────────────────
+Total Upload: 61.42 KiB / gzip: 15.41 KiB
+Your Worker has access to the following bindings:
+Binding                                                         Resource                  
+env.MAILBOX (Mailbox)                                           Durable Object            
+env.MAILBOX_ENABLED ("false")                                   Environment Variable      
+env.MAILBOX_PUBLIC_ORIGIN ("https://mailbox.example.test")      Environment Variable      
+env.RELAY_BASE_URL ("https://wake.aelion.cn")                   Environment Variable      
+env.REQUIRE_EXPIRY ("true")                                     Environment Variable      
+env.REQUIRE_PAIRING ("true")                                    Environment Variable      
+env.RESTORE_ENABLED ("false")                                   Environment Variable      
+env.DELIVERY_PAUSED ("false")                                   Environment Variable      
+env.STAGING_ACCEPTANCE ("false")                                Environment Variable      
+
+--dry-run: exiting now.
+🪵  Logs were written to "/Users/lia/Library/Preferences/.wrangler/logs/wrangler-2026-12-10_09-38-23_596.log"

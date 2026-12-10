@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:receiver": "node --test receiver-prototype/ready.mjs",
+    "test:receiver": "node --test receiver-prototype/ready.mjs receiver-prototype/production.mjs",
     "test": "node --test checks/integration.mjs checks/idle.mjs checks/aru.mjs",
     "build": "wrangler deploy --dry-run"
   },

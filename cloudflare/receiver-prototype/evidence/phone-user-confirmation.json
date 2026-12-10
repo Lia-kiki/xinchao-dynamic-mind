@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-10",
+  "timezone": "Asia/Shanghai",
+  "source": "User explicit confirmation in this chat after real phone screenshots and cloud verification",
+  "expiredMessageAppeared": false,
+  "recoveryAfterOpeningAru": {
+    "receivedAutomatically": true,
+    "receiptToolCalledAutomatically": true,
+    "manualPromptRequired": false
+  },
+  "scope": [
+    "Mac-off test",
+    "network recovery",
+    "force-quit recovery"
+  ],
+  "automaticProcessingWhileForceQuitVerified": false,
+  "apnsProviderReceiptAvailable": false,
+  "productionSwitched": false
+}
