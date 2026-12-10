@@ -59,6 +59,26 @@ async function appFor(t, receiver, bundle = fixtureBundle()) {
 }
 const accepted = body => Response.json({ schema: 'aru.wake-bridge.sealed-event.v1', eventId: body.eventId, accepted: true }, { status: 202 });
 
+test('admin-only delayed transport test uses original queue timing without changing mind state', async t => {
+  const sent = [], app = await appFor(t, body => { sent.push(body); return accepted(body); });
+  const before = await app.api('state');
+  for (const deliver_after of ['invalid', new Date(Date.now() - 1000).toISOString(), new Date(Date.now() + 3600000).toISOString()]) {
+    await app.ops('bridge/enqueue', { event_id: 'invalid-delayed-transport', message: 'Synthetic transport fixture', deliver_after }, 400);
+  }
+  const due = Date.now() + 750;
+  const body = { event_id: 'delayed-transport-001', message: 'Synthetic delayed transport only, not an interaction.', deliver_after: new Date(due).toISOString() };
+  const first = await app.ops('bridge/enqueue', body);
+  assert.equal(sent.length, 0);
+  assert.equal((await app.ops('bridge/enqueue', body)).duplicate, true);
+  await app.restart();
+  await waitFor(() => sent[0]);
+  assert.ok(Date.now() >= due);
+  assert.equal(sent[0].eventId, first.deliveryId);
+  const d = (await app.ops('export')).documents.bridge.deliveries.find(x => x.id === first.deliveryId);
+  assert.equal(Date.parse(d.expiresAt), due + 3600000);
+  assert.deepEqual(await app.api('state'), before);
+});
+
 test('mailbox acceptance stays pending; only bound OAuth plus nonce ACKs once after restart', async t => {
   const sent = [];
   const app = await appFor(t, (body, request) => {

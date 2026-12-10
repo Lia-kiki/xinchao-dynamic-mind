@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-10T12:11:26.106861+00:00",
+  "scope": "UTC day through collection time; adaptive analytics, not billing totals",
+  "result": {
+    "viewer": {
+      "accounts": [
+        {
+          "mailbox": [
+            {
+              "sum": {
+                "errors": 0,
+                "requests": 101,
+                "subrequests": 101
+              }
+            }
+          ],
+          "mind": [
+            {
+              "sum": {
+                "errors": 0,
+                "requests": 63,
+                "subrequests": 54
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "errors": []
+}

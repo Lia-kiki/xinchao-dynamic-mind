@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-10T12:11:52.413Z",
+  "readOnlyPreview": true,
+  "productionStateNotModified": true,
+  "promptsConfigured": true,
+  "currentRulesWouldEmit": false,
+  "currentRulesWouldHold": false,
+  "nextSettlementAt": 1796905608592,
+  "settlementTicks": 100,
+  "lastPromptAt": "2026-12-10T08:26:48.592Z",
+  "minimumPromptGapMinutes": 45
+}

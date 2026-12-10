@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-10T12:01:27.382Z",
+  "actualRegistrationMatchesSender": true,
+  "fullMailboxBackupVerified": true,
+  "fullMindBackupVerified": true,
+  "oauthClientBindingVerified": true,
+  "mindJournalCount": 131,
+  "pendingUnexpired": 0,
+  "latestPendingExpiry": null,
+  "productionSenderSwitched": false
+}

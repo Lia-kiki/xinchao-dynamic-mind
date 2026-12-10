@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-10T12:09:24.002Z",
+  "productionSenderSwitched": true,
+  "userReportsBackgroundNotification": true,
+  "userReportsAutomaticProcessingAfterOpening": true,
+  "actualPhoneAckAt": 1796904267718,
+  "relayAcceptedAt": 1796904264542,
+  "mailboxAdmissionAt": 1796904260327,
+  "actualOAuthReceiptAt": "2026-12-10T12:04:39.744Z",
+  "bridgeStatus": "delivered",
+  "transportStatus": "received",
+  "receiptAuditCount": 1,
+  "postTestFullMailboxBackupVerified": true,
+  "sameSettlementTickForStateComparison": true,
+  "transportTestStateUnchanged": true,
+  "apnsProviderReceiptVisible": false,
+  "naturalSignalVerified": false,
+  "physicalMacOffOnProductionVerified": false,
+  "receiptAuditMatching": "sha256 delivery ID fingerprint, as persisted by original adapter"
+}

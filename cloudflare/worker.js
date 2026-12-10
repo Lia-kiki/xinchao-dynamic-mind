@@ -158,11 +158,16 @@ export class Mind extends DurableObject {
         if (path === '/_ops/bridge/enqueue' && request.method === 'POST' && this.config.aru?.enabled) {
           if (typeof input.event_id !== 'string' || typeof input.message !== 'string'
               || input.message.length > 4096) return error(400);
+          const deliverAfter = input.deliver_after ?? null;
+          if (deliverAfter !== null && (typeof deliverAfter !== 'string'
+              || !deliverAfter.endsWith('Z') || !Number.isFinite(Date.parse(deliverAfter))
+              || Date.parse(deliverAfter) <= Date.now()
+              || Date.parse(deliverAfter) > Date.now() + 30 * 60000)) return error(400);
           const batch = new Batch(this.storage);
           const q = new BridgeQueue(null, this.config.bridge,
             batch.store('bridge', { schemaVersion: 1, deliveries: [] }));
           const queued = await q.enqueue({ eventId: input.event_id, reason: 'user_note',
-            message: input.message, ttlHours: 1 });
+            message: input.message, deliverAfter, ttlHours: 1 });
           batch.commit();
           await this.arm();
           return Response.json({ deliveryId: queued.delivery.id, duplicate: queued.duplicate });
