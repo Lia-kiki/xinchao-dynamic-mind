@@ -15,6 +15,7 @@
     "MAILBOX_PUBLIC_ORIGIN": "https://mailbox.example.test",
     "RELAY_BASE_URL": "https://wake.aelion.cn",
     "REQUIRE_EXPIRY": "true",
+    "REQUIRE_PAIRING": "true",
     "RESTORE_ENABLED": "false",
     "DELIVERY_PAUSED": "false",
     "STAGING_ACCEPTANCE": "false"

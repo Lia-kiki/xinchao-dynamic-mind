@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-10",
+  "event": "probe-foreground-20261210-001",
+  "nativePairingAndRegistration": true,
+  "cloudAdmittedAt": 1796883576827,
+  "relayAcceptedAt": 1796883580088,
+  "phoneAckAt": 1796883581639,
+  "aruProcessedAt": 1796884081784,
+  "manualContinuationNeeded": true,
+  "automaticModelProcessingVerified": false,
+  "macOffVerified": false,
+  "iosAlertVerified": false,
+  "productionReceiverSwitched": false
+}

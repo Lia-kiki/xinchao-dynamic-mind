@@ -8,6 +8,7 @@ import { saveBackupFile, readBackupFile } from './transfer.mjs';
 import { mkdtemp, rm, stat, chmod } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { Script } from 'node:vm';
 
 test('discovery exposes only supported mailbox capability; identity survives reconstruction', async t => {
   const h = await receiver(t), manifest = await h.request('/.well-known/aru.json');
@@ -193,4 +194,31 @@ test('pairing token race issues one grant; schema-v3 backup restores device auth
   await restore(fresh.ops,copy,base);
   assert.equal((await fresh.request('/aru/v1/diagnostics',{auth:grant.credentialSecret})).auth,'ok');
   assert.equal((await fresh.request('/aru/v1/pair',{body,status:401})).error,'pairing.token_used');
+});
+
+test('offline schedules survive restart, never extend source expiry; user observations remain distinct', async t => {
+  const key=token(),h=await receiver(t,{bindings:{STAGING_ACCEPTANCE:'true',ACCEPTANCE_TOKEN:key}}),r=registration();await h.provision(r);
+  const b=bundle(r);
+  for(const id of ['probe-offline-synthetic-001','probe-expiry-synthetic-001']) {
+    const envelope={...sealWakeEvent(b,'Synthetic offline test, not a drive event.',id),receiptProofHash:createHash('sha256').update(token()).digest('hex')};
+    await h.ops('probe',{endpoint:r.endpointId,envelope});
+    const plan=await h.request('/_acceptance/schedule',{body:{id},auth:key});
+    assert.ok(plan.fireAt>Date.now());
+    assert.equal((await h.request('/_acceptance/schedule',{body:{id},auth:key})).fireAt,plan.fireAt);
+  }
+  await h.restart();const state=await h.request('/_acceptance/status',{auth:key});
+  assert.ok(state.probes.every(p=>p.fireAt));
+  const repairCount=state.repairCount;
+  assert.equal((await h.request('/_acceptance/status',{auth:key})).repairCount,repairCount);
+  await h.ops('repair',{});
+  assert.equal((await h.request('/_acceptance/status',{auth:key})).repairCount,repairCount+1);
+  const id=state.probes[0].id;
+  for(const mode of ['force-quit','offline-recovery'])await h.request('/_acceptance/attest',{body:{id,macOff:true,mode,notificationSeen:false,windowSeen:mode==='offline-recovery'},auth:key});
+  const observations=(await h.request('/_acceptance/status',{auth:key})).probes[0].observations;
+  assert.deepEqual(observations.map(x=>x.mode),['force-quit','offline-recovery']);
+  const page=await h.raw('/_acceptance');const html=await page.text();
+  assert.ok(html.includes('仅在本标签页记住口令'));
+  assert.ok(page.headers.get('content-security-policy').includes("default-src 'none'"));
+  assert.ok(!html.includes(key));
+  assert.doesNotThrow(()=>new Script(html.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1]));
 });

@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-10",
+  "httpStatus": 410,
+  "reason": "wake.event_expired",
+  "noMailboxInsertion": true,
+  "noPhoneNotificationGenerated": true
+}

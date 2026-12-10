@@ -1,6 +1,7 @@
 // Optional staging-only acceptance surface. No model, personal state or AES key.
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { Buffer } from 'node:buffer';
+import { acceptancePage } from './acceptance-page.js';
 import { audit } from './schema.js';
 const sha = x => createHash('sha256').update(x).digest('hex');
 const reply = (x, status = 200) => Response.json(x, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -50,27 +51,44 @@ export async function acceptanceRoute(box, request, url, readBody) {
   if (box.env.STAGING_ACCEPTANCE !== 'true') return null;
   if (url.pathname === '/_acceptance' && request.method === 'GET') {
     const nonce = randomBytes(18).toString('base64url');
-    const html = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>心潮独立云邮箱验收</title><style>body{font:17px system-ui;max-width:50rem;margin:2rem auto;padding:1rem}button,input,select{font:inherit;margin:.5rem;padding:.7rem;max-width:95%}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><h1>独立云邮箱验收</h1><p>这是隔离测试，不修改生产心潮。请勿粘贴生产 Token。关机与通知是否出现由本人如实记录，不由 HTTP 成功推断。</p><input id="key" type="password" placeholder="隔离验收口令" autocomplete="off"><button id="refresh">查看证据</button><p><input id="probe" placeholder="测试编号 probe-…"><button id="fire">发送已准备的测试</button></p><p>Mac 当前状态 <select id="mac"><option value="on">开机</option><option value="off">本人确认已真正关机</option></select></p><p>手机状态 <select id="mode"><option>foreground</option><option>background</option><option>force-quit</option><option>offline-recovery</option></select></p><label><input id="notification" type="checkbox">本人看到了 iOS 通知</label><label><input id="window" type="checkbox">本人在 Aru 窗口看到消息</label><button id="attest">记录本人观察</button><pre id="out"></pre><script nonce="${nonce}">const el=id=>document.getElementById(id);async function call(p,b){const r=await fetch('/_acceptance/'+p,{method:b?'POST':'GET',headers:{authorization:'Bearer '+el('key').value,'content-type':'application/json'},body:b?JSON.stringify(b):undefined});el('out').textContent=JSON.stringify(await r.json(),null,2)}el('refresh').onclick=()=>call('status');el('fire').onclick=()=>call('fire',{id:el('probe').value});el('attest').onclick=()=>call('attest',{id:el('probe').value,macOff:el('mac').value==='off',mode:el('mode').value,notificationSeen:el('notification').checked,windowSeen:el('window').checked});</script></html>`;
+    const html = acceptancePage(nonce);
     return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
       'Content-Security-Policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`, 'Referrer-Policy': 'no-referrer' } });
   }
   if (url.pathname.startsWith('/_acceptance/')) {
     if (!allowed(request, box.env.ACCEPTANCE_TOKEN)) return reply({ error: 'unauthorized' }, 401);
     if (url.pathname.endsWith('/status') && request.method === 'GET') {
-      return reply({ serverTime: Date.now(), probes: box.sql.exec('SELECT id,doc FROM acceptance').toArray().map(x => {
+      return reply({ serverTime: Date.now(), lastRepairAt: box.sql.exec('SELECT lastRepair FROM schema_info').one().lastRepair, repairCount: box.sql.exec('SELECT repairs FROM schema_info').one().repairs, probes: box.sql.exec('SELECT id,doc FROM acceptance').toArray().map(x => {
         const doc = JSON.parse(x.doc), event = box.sql.exec('SELECT created,ack,hintAccepted,expired,processed,lastCode FROM events WHERE endpoint=? AND id=?', doc.endpoint, x.id).toArray()[0];
-        return { id: x.id, preparedAt: doc.preparedAt, fireAt: doc.fireAt, firedAt: doc.firedAt, observedByUser: doc.observedByUser ?? null, evidence: event ?? null };
+        return { observations: doc.observations ?? [], id: x.id, preparedAt: doc.preparedAt, fireAt: doc.fireAt, firedAt: doc.firedAt, observedByUser: doc.observedByUser ?? null, evidence: event ?? null };
       }) });
     }
     if (request.method !== 'POST') return reply({ error: 'method not allowed' }, 405);
     const body = await readBody(request, 4096);
     if (url.pathname.endsWith('/fire')) return fireProbe(box, body.id);
+    if (url.pathname.endsWith('/schedule')) {
+      const found=box.sql.exec('SELECT doc FROM acceptance WHERE id=?',String(body.id)).toArray()[0];
+      if(!found)return reply({error:'probe missing'},404);
+      const doc=JSON.parse(found.doc);
+      if(doc.firedAt)return reply({error:'probe already sent'},409);
+      if(!/^(probe-offline-|probe-expiry-)/.test(String(body.id)))return reply({error:'not an offline test'},400);
+      if(doc.fireAt!==null)return reply({fireAt:doc.fireAt,duplicate:true});
+      if(Date.parse(doc.envelope.expiresAt)<=Date.now()+80000)return reply({error:'probe expired or too close to expiry'},410);
+      doc.fireAt=Date.now()+60000;
+      // Only shorten an unsent, explicitly designated synthetic expiry fixture.
+      if(String(body.id).startsWith('probe-expiry-'))doc.envelope.expiresAt=new Date(doc.fireAt+20000).toISOString();
+      box.sql.exec('UPDATE acceptance SET doc=? WHERE id=?',JSON.stringify(doc),body.id);
+      await box.arm();return reply({fireAt:doc.fireAt,duplicate:false});
+    }
     if (url.pathname.endsWith('/attest')) {
       const found = box.sql.exec('SELECT doc FROM acceptance WHERE id=?', String(body.id)).toArray()[0];
       if (!found || !['foreground','background','force-quit','offline-recovery'].includes(body.mode)
           || ['macOff','notificationSeen','windowSeen'].some(k => typeof body[k] !== 'boolean')) return reply({ error: 'invalid observation' }, 400);
       const doc = JSON.parse(found.doc);
       doc.observedByUser = { at: Date.now(), mode: body.mode, macOff: body.macOff, notificationSeen: body.notificationSeen, windowSeen: body.windowSeen };
+      doc.observations ??= [];
+      if(doc.observations.length>=100)return reply({error:'observation limit'},429);
+      doc.observations.push(doc.observedByUser);
       box.sql.exec('UPDATE acceptance SET doc=? WHERE id=?', JSON.stringify(doc), body.id);
       return reply({ observationSaved: true, source: 'user-attestation' });
     }
