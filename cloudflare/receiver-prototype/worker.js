@@ -151,7 +151,20 @@ export class Mailbox extends DurableObject {
       if (!old) {
         if (this.env.REQUIRE_PAIRING === 'true') {
           const credential = (request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '').trim();
-          if (!credential || !this.sql.exec('SELECT id FROM devices WHERE hash=? AND revoked IS NULL', hash(credential)).toArray().length) {
+          const paired = this.sql.exec('SELECT COUNT(*) AS n FROM devices WHERE revoked IS NULL').one().n > 0;
+          const pinned = this.env.ENROLLMENT_APPROVAL !== undefined;
+          let approved;
+          if (pinned) {
+            try { approved = JSON.parse(this.env.ENROLLMENT_APPROVAL); }
+            catch { throw new Failure(503, 'wake.enrollment_configuration_invalid'); }
+          }
+          // Native registration uses its endpoint fetch token, not necessarily the
+          // paired device bearer. An operator may pre-bind exactly one exported
+          // sender capability. Never admit arbitrary first-writer registrations.
+          const authorized = pinned
+            ? approved && approved.endpointId === ep.endpointId && /^[a-f0-9]{64}$/.test(approved.submitHash ?? '') && approved.submitHash === ep.submitHash
+            : credential && this.sql.exec('SELECT id FROM devices WHERE hash=? AND revoked IS NULL', hash(credential)).toArray().length > 0;
+          if (!paired || !authorized) {
             throw new Failure(403, 'wake.pairing_required');
           }
         }

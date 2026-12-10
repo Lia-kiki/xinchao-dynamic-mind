@@ -1,0 +1,39 @@
+✔ production entry rejects staging, fixture, foreign origin and unauthenticated management (192.039584ms)
+✔ production pairing and one-shot registration persist ciphertext and ACK after admin removal and restart (349.702917ms)
+✔ operator-bound native registration cannot be claimed by another sender or reopened after restart (274.594792ms)
+✔ official v2 sender -> durable mailbox -> simulated phone decryption; not an agent wake (140.999333ms)
+✔ native Host protocol oracle: registration update, POST, conflict, GET, ACK (83.14475ms)
+✔ phone offline, persistent reopen, concurrent duplicate admission and ACK tombstone (244.609375ms)
+✔ notification failure/lost response survives restart with the same HMAC identity (145.392875ms)
+✔ relay revoke/redirect pauses without leaks; authenticated registration repairs route (185.437584ms)
+✔ fetch/submit isolation, endpoint isolation, closed enrollment and bounded body errors (76.183542ms)
+✔ pagination survives ACK of previous cursor and transactional failures roll back (134.805166ms)
+✔ capacity refuses new admissions rather than evicting unread ciphertext (76.967125ms)
+✔ real Alarm makes notification progress without HTTP polling or a running Mac Host (274.156208ms)
+✔ complete mailbox snapshot restores into a new SQLite store, keeps retry identity, refuses overwrite (157.669583ms)
+✔ one-shot invitation enrollment is bounded, race-safe, restart-safe and never reopened by deletion (369.892833ms)
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 0, nextAt: 1796904652875 }
+✔ two independent workerd services: unchanged mind outbox -> cloud mailbox -> simulated phone -> OAuth receipt (247.417709ms)
+✔ discovery exposes only supported mailbox capability; identity survives reconstruction (120.792833ms)
+✔ expiry is mandatory; missing, invalid and already-expired submissions cannot become phone messages (132.815125ms)
+✔ real expiry Alarm stops retries and keeps tombstone without any HTTP request during wait (969.645958ms)
+✔ repair recreates lost Alarm from durable retry schedule after restart (132.290667ms)
+✔ production backup is immutable under traffic; encrypted roundtrip and full empty-store restore (148.306667ms)
+✔ restore resumes after restart; mismatched prefix and corrupt cross-table records never commit (267.31425ms)
+✔ management defaults closed; restore requires separate switch and exact origin confirmation (131.125167ms)
+✔ staging proof distinguishes relay acceptance, native phone ACK and actual model tool receipt (76.606041ms)
+✔ released v1 storage migrates once, retains credentials and quarantines unknown expiry (181.447667ms)
+✔ multi-page encrypted backup keeps private filesystem modes and refuses overwrite (229.075833ms)
+✔ real pairing URL shape, single-use exchange, durable device credential and distinct expiry errors (134.987292ms)
+✔ pairing token race issues one grant; schema-v3 backup restores device auth and consumed token (131.61325ms)
+✔ offline schedules survive restart, never extend source expiry; user observations remain distinct (136.942291ms)
+✔ shutdown evidence cannot mistake sleep, later receipts or missing observation for off-Mac success (0.279708ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5249.074875

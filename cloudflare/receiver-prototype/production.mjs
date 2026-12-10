@@ -6,7 +6,7 @@ import { buildSync } from 'esbuild';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, createHash } from 'node:crypto';
 import { sealWakeEvent } from '../vendor/aru-host/wake-send.mjs';
 
 const origin = 'https://production-mailbox.example.test';
@@ -85,4 +85,30 @@ test('production pairing and one-shot registration persist ciphertext and ACK af
   await h.restart({});
   await h.request(path, { body: envelope, auth: r.submitToken, status: 202 });
   assert.equal((await h.request(path, { auth: r.fetchToken })).events.length, 0);
+});
+
+test('operator-bound native registration cannot be claimed by another sender or reopened after restart', async t => {
+  const h = await app(t), admin = h.bindings.MAILBOX_OPERATIONS_TOKEN;
+  const r = { schema: 'aru.wake-bridge.registration.v2', endpointId: 'operator-bound-phone', fetchToken: token(), submitToken: token(),
+    encryptionKeyFingerprint: randomBytes(12).toString('hex'), relayRouteId: '11111111-1111-4111-8111-111111111111', relayWakeToken: token() };
+  const current = '/aru/v1/wake-bridge/endpoints/current';
+  await h.restart({ ENROLLMENT_APPROVAL: JSON.stringify({ endpointId: r.endpointId,
+    submitHash: createHash('sha256').update(r.submitToken).digest('hex') }),
+    ENROLLMENT_ORIGIN: origin, ENROLLMENT_OPENS_AT: new Date(Date.now() - 1000).toISOString(),
+    ENROLLMENT_CLOSES_AT: new Date(Date.now() + 60000).toISOString() });
+  await h.request(current, { method: 'PUT', body: r, auth: r.fetchToken, status: 403 });
+  const invitation = await h.request('/_ops/pairing/start', { body: {}, auth: admin });
+  const grant = await h.request('/aru/v1/pair', { body: { pairingToken: new URL(invitation.pairingURL).searchParams.get('pairingToken') } });
+  const approval = h.bindings.ENROLLMENT_APPROVAL;
+  await h.restart({ ENROLLMENT_APPROVAL: 'null' });
+  await h.request(current, { method: 'PUT', body: r, auth: grant.credentialSecret, status: 403 });
+  await h.restart({ ENROLLMENT_APPROVAL: approval });
+  await h.request(current, { method: 'PUT', body: { ...r, endpointId: 'attacker' }, auth: grant.credentialSecret, status: 403 });
+  await h.request(current, { method: 'PUT', body: { ...r, submitToken: token() }, auth: r.fetchToken, status: 403 });
+  await h.request(current, { method: 'PUT', body: r, auth: r.fetchToken });
+  await h.restart({ ENROLLMENT_APPROVAL: undefined, ENROLLMENT_ORIGIN: undefined,
+    ENROLLMENT_OPENS_AT: undefined, ENROLLMENT_CLOSES_AT: undefined });
+  await h.request(current, { method: 'PUT', body: r, auth: r.submitToken, status: 401 });
+  await h.request(current, { method: 'PUT', body: r, auth: r.fetchToken });
+  await h.request(current, { method: 'PUT', body: { ...r, endpointId: 'another' }, auth: grant.credentialSecret, status: 403 });
 });
