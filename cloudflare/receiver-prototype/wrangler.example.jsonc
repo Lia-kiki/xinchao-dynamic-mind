@@ -1,0 +1,22 @@
+// Review and copy to an ignored private config. Do not deploy this example unchanged.
+{
+  "name": "xinchao-mailbox-unconfigured",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name": "MAILBOX", "class_name": "Mailbox" }] },
+  "migrations": [{ "tag": "mailbox-v1", "new_sqlite_classes": ["Mailbox"] }],
+  "triggers": { "crons": ["23 * * * *"] },
+  "vars": {
+    "MAILBOX_ENABLED": "false",
+    "MAILBOX_PUBLIC_ORIGIN": "https://mailbox.example.test",
+    "RELAY_BASE_URL": "https://wake.aelion.cn",
+    "REQUIRE_EXPIRY": "true",
+    "RESTORE_ENABLED": "false",
+    "DELIVERY_PAUSED": "false",
+    "STAGING_ACCEPTANCE": "false"
+  }
+}

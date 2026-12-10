@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-10",
+  "method": "Authenticated Cloudflare Dashboard Workers plans UI",
+  "observedPlan": "Free",
+  "displayedCurrentPlanPrice": "US$0",
+  "cronSlotsBeforeTest": 2,
+  "workerCountBeforeTest": 5,
+  "planChangePerformed": false
+}

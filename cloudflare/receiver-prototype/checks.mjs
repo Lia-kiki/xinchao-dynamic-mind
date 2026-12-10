@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { randomBytes, createHash, createDecipheriv } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createWakeBridge } from '../vendor/aru-host/wake-bridge.mjs';
-import { sealWakeEvent } from '../vendor/aru-host/wake-send.mjs';
+import { sealWakeEvent as referenceSeal } from '../vendor/aru-host/wake-send.mjs';
 import { harness, bearer, origin } from '../checks/harness.mjs';
 import { newState } from '../../src/engine.js';
 
@@ -21,6 +21,7 @@ const path = id => '/aru/v1/wake-bridge/endpoints/' + id + '/events';
 const current = '/aru/v1/wake-bridge/endpoints/current';
 const bundle = r => ({ schema: 'aru.wake-bridge.sender-bundle.v2', triggerId: r.endpointId,
   submitURL: base + path(r.endpointId), submitToken: r.submitToken, encryptionKey: randomBytes(32).toString('base64') });
+const sealWakeEvent = (...args) => ({ ...referenceSeal(...args), expiresAt: new Date(Date.now() + 3600000).toISOString() });
 const code = buildSync({ entryPoints: [new URL('./fixture.js', import.meta.url).pathname], bundle: true,
   write: false, format: 'esm', platform: 'neutral', external: ['node:*', 'cloudflare:*'] }).outputFiles[0].text;
 async function waitFor(fn) {
@@ -30,9 +31,10 @@ async function waitFor(fn) {
 async function receiver(t, options = {}) {
   const dir = await mkdtemp(join(tmpdir(), 'aru-mailbox-lab-')), relay = [];
   let mode = options.mode ?? 'ok';
+  const bindings = { ISOLATED_PROTOTYPE: 'true', RELAY_BASE_URL: 'https://relay.example.test', MAILBOX_PUBLIC_ORIGIN: base, REQUIRE_EXPIRY: 'true', MAILBOX_OPERATIONS_TOKEN: token(), ...options.bindings };
   const settings = () => convertV4MiniflareOptions({ workers: [{ name: 'receiver-lab', script: code, modules: true,
     compatibilityDate: '2026-11-20', compatibilityFlags: ['nodejs_compat'],
-    bindings: { ISOLATED_PROTOTYPE: 'true', RELAY_BASE_URL: 'https://relay.example.test', ...options.bindings },
+    bindings,
     durableObjects: { MAILBOX: { className: 'Mailbox', useSQLite: true } },
     outboundService: async req => {
       const body = await req.json(); relay.push({ url: req.url, body, authorization: req.headers.get('authorization') });
@@ -48,13 +50,13 @@ async function receiver(t, options = {}) {
       body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body), redirect: 'manual' });
     assert.equal(response.status, status, `${method} ${p}`); return response.json();
   }
-  return { request, relay, setMode: value => { mode = value; },
+  return { request, relay, bindings, ops: (p, body, status = 200) => request('/_ops/' + p, {body, auth: bindings.MAILBOX_OPERATIONS_TOKEN, status}), setMode: value => { mode = value; },
     raw: (p, init) => mf.dispatchFetch(base + p, init),
     forward: req => mf.dispatchFetch(req),
     provision: r => request('/_fixture/provision', { body: r }),
     inspect: () => request('/_fixture/inspect'),
     retry: () => request('/_fixture/retry', { body: {} }),
-    restart: async () => { await mf.dispose(); mf = new Miniflare(settings()); } };
+    restart: async (next = {}) => { await mf.dispose(); Object.assign(bindings, next); mf = new Miniflare(settings()); } };
 }
 
 test('official v2 sender -> durable mailbox -> simulated phone decryption; not an agent wake', async t => {
@@ -129,7 +131,7 @@ test('relay revoke/redirect pauses without leaks; authenticated registration rep
     const h = await receiver(t, { mode }), r = registration(); await h.provision(r);
     await h.request(path(r.endpointId), { body: sealWakeEvent(bundle(r), 'pause fixture', mode + '-event'), auth: r.submitToken, status: 202 });
     await waitFor(async () => (await h.inspect()).events[0]?.lastCode === 'relay_paused');
-    assert.equal((await h.inspect()).alarm, null);
+    assert.equal((await h.inspect()).alarm, (await h.inspect()).events[0].expires);
     assert.ok(h.relay.every(x => new URL(x.url).hostname === 'relay.example.test'));
     h.setMode('ok'); await h.request(current, { body: r, auth: r.fetchToken, method: 'PUT' });
     await waitFor(async () => (await h.inspect()).events[0]?.hintAccepted);
@@ -248,3 +250,5 @@ test('two independent workerd services: unchanged mind outbox -> cloud mailbox -
   assert.equal((await app.ops('export')).documents.bridge.deliveries[0].status, 'delivered');
   assert.deepEqual(await app.api('state'), state);
 });
+
+export { receiver, registration, bundle, sealWakeEvent, token, path, current, base, waitFor };

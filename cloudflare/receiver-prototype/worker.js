@@ -1,13 +1,19 @@
-// Investigation-only mailbox. Not imported by the production mind Worker.
+// Independent mailbox candidate. Not imported by the production mind Worker.
 import { DurableObject } from 'cloudflare:workers';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { Buffer } from 'node:buffer';
+import { migrate, audit } from './schema.js';
+import { manifest } from './discovery.js';
+import { operations, restoring, pruneTransfers } from './operations.js';
+import { acceptanceRoute, prepareProbe, fireProbe } from './acceptance.js';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 const ENVELOPE = 'aru.wake-bridge.sealed-event.v1';
 const REGISTRATION = 'aru.wake-bridge.registration.v2';
 const STATUS = 'aru.wake-bridge.registration-status.v2';
 const MAX_EVENTS = 1000, MAX_BYTES = 32 * 1024 * 1024;
+const instance = env => env.STAGING_ACCEPTANCE === 'true' && /^[a-z0-9-]{1,64}$/.test(env.MAILBOX_INSTANCE ?? '')
+  ? env.MAILBOX_INSTANCE : 'isolated-mailbox-v1';
 const reply = (body, status = 200) => Response.json(body, { status,
   headers: { 'Cache-Control': 'no-store' } });
 class Failure extends Error {
@@ -57,30 +63,30 @@ function authorize(request, expected) {
 
 export default {
   async fetch(request, env) {
-    // No deployment-ready config or enrollment endpoint is supplied by this lab.
-    if (env.ISOLATED_PROTOTYPE !== 'true') return reply({ error: 'prototype disabled' }, 503);
+    if (env.ISOLATED_PROTOTYPE !== 'true' && env.MAILBOX_ENABLED !== 'true') return reply({ error: 'mailbox disabled' }, 503);
     const url = new URL(request.url);
+    if (env.MAILBOX_PUBLIC_ORIGIN && env.MAILBOX_PUBLIC_ORIGIN !== url.origin) return reply({ error: 'origin rejected' }, 403);
+    if (request.headers.has('origin') && request.headers.get('origin') !== url.origin) return reply({ error: 'origin rejected' }, 403);
     if (url.protocol !== 'https:') return reply({ error: 'HTTPS required' }, 403);
-    return env.MAILBOX.get(env.MAILBOX.idFromName('isolated-mailbox-v1')).fetch(request);
+    return env.MAILBOX.get(env.MAILBOX.idFromName(instance(env))).fetch(request);
+  },
+  async scheduled(_event, env) {
+    if (env.MAILBOX_ENABLED === 'true' || env.ISOLATED_PROTOTYPE === 'true') await env.MAILBOX.get(env.MAILBOX.idFromName(instance(env))).repair();
   },
 };
 
 export class Mailbox extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.ctx = ctx; this.env = env; this.sql = ctx.storage.sql; this.tail = Promise.resolve();
-    ctx.storage.transactionSync(() => {
-      this.sql.exec('CREATE TABLE IF NOT EXISTS schema_info(version INTEGER PRIMARY KEY, enrollmentConsumed INTEGER NOT NULL DEFAULT 0)');
-      // Read without treating an absent or unknown version as a fresh schema.
-      const rows = this.sql.exec('SELECT version FROM schema_info').toArray();
-      if (rows.length && rows[0].version !== 1) throw new Error('Unsupported mailbox schema');
-      if (!rows.length) {
-        this.sql.exec('CREATE TABLE endpoints(id TEXT PRIMARY KEY, fetchHash TEXT UNIQUE, submitHash TEXT, config TEXT NOT NULL)');
-        this.sql.exec('CREATE TABLE events(endpoint TEXT, id TEXT, payload TEXT NOT NULL, created INTEGER NOT NULL, ack INTEGER, attempts INTEGER NOT NULL DEFAULT 0, next INTEGER, hintAccepted INTEGER, lastCode TEXT, PRIMARY KEY(endpoint,id))');
-        this.sql.exec('CREATE INDEX pending ON events(endpoint,ack,created,id)');
-        this.sql.exec('CREATE INDEX retries ON events(next)');
-        this.sql.exec('INSERT INTO schema_info(version) VALUES (1)');
+    const secrets = [env.MAILBOX_OPERATIONS_TOKEN, env.ACCEPTANCE_TOKEN, env.PROCESS_RECEIPT_TOKEN].filter(x => x !== undefined);
+    if (secrets.some(x => typeof x !== 'string' || x.length < 32) || new Set(secrets).size !== secrets.length) throw new Error('Invalid or reused mailbox secret');
+    if (env.MAILBOX_ENABLED === 'true') {
+      for (const value of [env.MAILBOX_PUBLIC_ORIGIN, env.RELAY_BASE_URL]) {
+        const u = new URL(value);
+        if (u.protocol !== 'https:' || u.origin !== value) throw new Error('Invalid mailbox origin');
       }
-    });
+    }
+    migrate(ctx.storage);
   }
   serial(fn) { const p = this.tail.then(fn); this.tail = p.catch(() => {}); return p; }
   endpoint(id) {
@@ -119,6 +125,21 @@ export class Mailbox extends DurableObject {
   async route(request) {
     const url = new URL(request.url), path = url.pathname, method = request.method;
     const current = '/aru/v1/wake-bridge/endpoints/current';
+    if (path === '/health' && method === 'GET') return reply({ ok: true, service: 'aru-cloud-mailbox', schema: 2 });
+    if (path === '/.well-known/aru.json' && method === 'GET') return reply(manifest(url.origin,
+      this.sql.exec('SELECT serverId FROM schema_info').one().serverId, this.env.RELAY_BASE_URL));
+    if (path.startsWith('/_ops/')) {
+      if (!this.env.MAILBOX_OPERATIONS_TOKEN || this.env.MAILBOX_OPERATIONS_TOKEN.length < 32) return reply({ error: 'not found' }, 404);
+      try { authorize(request, hash(this.env.MAILBOX_OPERATIONS_TOKEN)); } catch { return reply({ error: 'not found' }, 404); }
+      const action = path.slice(6);
+      if (method !== (['status','backup/page'].includes(action) ? 'GET' : 'POST')) return reply({ error: 'method not allowed' }, 405);
+      const body = method === 'POST' ? await readBody(request, 1024 * 1024) : undefined;
+      if (action === 'probe') return prepareProbe(this, body);
+      return operations(this, action, url, body);
+    }
+    if (restoring(this.sql)) return reply({ error: 'wake.restore_in_progress' }, 503);
+    const acceptance = await acceptanceRoute(this, request, url, readBody);
+    if (acceptance) return acceptance;
     if (path === current && method === 'PUT') {
       const ep = registration(await readBody(request, 64 * 1024));
       let old;
@@ -137,7 +158,8 @@ export class Mailbox extends DurableObject {
         this.sql.exec('DELETE FROM events WHERE ack IS NOT NULL AND ack<?', Date.now() - 30 * 86400000);
         this.store({ ...old, ...ep, updatedAt: Date.now(), lastFailure: null });
         this.sql.exec('UPDATE schema_info SET enrollmentConsumed=1');
-        this.sql.exec('UPDATE events SET next=?,attempts=0,lastCode=NULL,hintAccepted=NULL WHERE endpoint=? AND ack IS NULL', Date.now(), ep.endpointId);
+        this.sql.exec('UPDATE events SET next=?,attempts=0,lastCode=NULL,hintAccepted=NULL WHERE endpoint=? AND ack IS NULL AND expired IS NULL AND expires>?', Date.now(), ep.endpointId, Date.now());
+        audit(this.sql, old ? 'registration_updated' : 'enrolled', ep.endpointId);
       });
       await this.arm(); return reply(this.status(this.endpoint(ep.endpointId)));
     }
@@ -166,24 +188,12 @@ export class Mailbox extends DurableObject {
         // Keep an ACK tombstone: otherwise an ambiguous sender retry can resurrect a rejected row.
         this.sql.exec('UPDATE events SET ack=COALESCE(ack,?),next=NULL WHERE endpoint=? AND id=?', Date.now(), id, eventId);
       } else return reply({ error: 'method not allowed' }, 405);
+      audit(this.sql, method === 'DELETE' ? 'discarded' : 'phone_ack', id, eventId);
       await this.arm(); return reply(this.status(ep));
     }
     if (method === 'POST') {
       const body = await readBody(request, 256 * 1024);
-      if (body?.schema !== ENVELOPE) throw new Failure(400, 'wake.event_schema_unsupported');
-      const eventId = requireValue(body.eventId, 128), payload = requireValue(body.sealedPayload, 192 * 1024);
-      this.ctx.storage.transactionSync(() => {
-        this.sql.exec('DELETE FROM events WHERE ack IS NOT NULL AND ack<?', Date.now() - 30 * 86400000);
-        const old = this.sql.exec('SELECT payload FROM events WHERE endpoint=? AND id=?', id, eventId).toArray()[0];
-        if (old) { if (old.payload !== payload) throw new Failure(409, 'wake.event_identity_conflict'); return; }
-        // Reject new writes, never prune an unread event to admit another.
-        const usage = this.sql.exec('SELECT COUNT(*) AS n,COALESCE(SUM(length(CAST(payload AS BLOB))),0) AS bytes FROM events WHERE endpoint=?', id).one();
-        if (usage.n >= MAX_EVENTS || usage.bytes + Buffer.byteLength(payload) > MAX_BYTES) throw new Failure(507, 'wake.mailbox_full');
-        const recent = this.sql.exec('SELECT COUNT(*) AS n FROM events WHERE endpoint=? AND created>=?', id, Date.now() - 60000).one();
-        if (recent.n >= 120) throw new Failure(429, 'wake.event_rate_limited');
-        this.sql.exec('INSERT INTO events(endpoint,id,payload,created,next) VALUES(?,?,?,?,?)', id, eventId, payload, Date.now(), Date.now());
-      });
-      await this.arm(); return reply({ schema: ENVELOPE, eventId, accepted: true }, 202);
+      return this.admit(id, body);
     }
     if (method === 'GET') {
       let cursor = { createdAt: -1, eventId: '' };
@@ -192,8 +202,8 @@ export class Mailbox extends DurableObject {
         catch { throw new Failure(400, 'wake.cursor_invalid'); }
         if (!Number.isSafeInteger(cursor?.createdAt) || typeof cursor?.eventId !== 'string' || cursor.eventId.length > 128) throw new Failure(400, 'wake.cursor_invalid');
       }
-      const rows = this.sql.exec('SELECT id,payload,created FROM events WHERE endpoint=? AND ack IS NULL AND (created>? OR (created=? AND id>?)) ORDER BY created,id LIMIT 33',
-        id, cursor.createdAt, cursor.createdAt, cursor.eventId).toArray();
+      const rows = this.sql.exec('SELECT id,payload,created FROM events WHERE endpoint=? AND ack IS NULL AND expired IS NULL AND (expires>? OR (expires IS NULL AND ?)) AND (created>? OR (created=? AND id>?)) ORDER BY created,id LIMIT 33',
+        id, Date.now(), this.env.REQUIRE_EXPIRY !== 'true' ? 1 : 0, cursor.createdAt, cursor.createdAt, cursor.eventId).toArray();
       const page = rows.slice(0, 32), last = page.at(-1);
       return reply({ schema: 'aru.wake-bridge.event-inventory.v1', endpointId: id,
         nextCursor: rows.length > 32 ? Buffer.from(JSON.stringify({ createdAt: last.created, eventId: last.id })).toString('base64url') : null,
@@ -201,18 +211,68 @@ export class Mailbox extends DurableObject {
     }
     return reply({ error: 'method not allowed' }, 405);
   }
+  async admit(id, body) {
+    if (body?.schema !== ENVELOPE) throw new Failure(400, 'wake.event_schema_unsupported');
+    const eventId = requireValue(body.eventId, 128), payload = requireValue(body.sealedPayload, 192 * 1024);
+    const expires = body.expiresAt === undefined ? null : Date.parse(body.expiresAt);
+    if ((this.env.REQUIRE_EXPIRY === 'true' && expires === null) || (expires !== null && !Number.isFinite(expires))) throw new Failure(400, 'wake.expiry_required');
+    const proofHash = body.receiptProofHash ?? null;
+    if (proofHash !== null && (this.env.STAGING_ACCEPTANCE !== 'true' || !/^[a-f0-9]{64}$/.test(proofHash))) throw new Failure(400, 'wake.invalid_receipt');
+    this.ctx.storage.transactionSync(() => {
+      this.sql.exec('DELETE FROM events WHERE (ack IS NOT NULL AND ack<?) OR (expired IS NOT NULL AND expired<?)', Date.now() - 30 * 86400000, Date.now() - 30 * 86400000);
+      const old = this.sql.exec('SELECT payload,expires,proofHash FROM events WHERE endpoint=? AND id=?', id, eventId).toArray()[0];
+      if (old) { if (old.payload !== payload || old.expires !== expires || old.proofHash !== proofHash) throw new Failure(409, 'wake.event_identity_conflict'); return; }
+      if (expires !== null && expires <= Date.now()) throw new Failure(410, 'wake.event_expired');
+      if (!/^[A-Za-z0-9+/]+={0,2}$/.test(payload) || Buffer.from(payload, 'base64').length < 28) throw new Failure(400, 'wake.invalid_sealed_payload');
+      // Reject new writes, never prune an unread event to admit another.
+      const usage = this.sql.exec('SELECT COUNT(*) AS n,COALESCE(SUM(length(CAST(payload AS BLOB))),0) AS bytes FROM events WHERE endpoint=?', id).one();
+      if (usage.n >= MAX_EVENTS || usage.bytes + Buffer.byteLength(payload) > MAX_BYTES) throw new Failure(507, 'wake.mailbox_full');
+      const recent = this.sql.exec('SELECT COUNT(*) AS n FROM events WHERE endpoint=? AND created>=?', id, Date.now() - 60000).one();
+      if (recent.n >= 120) throw new Failure(429, 'wake.event_rate_limited');
+      this.sql.exec('INSERT INTO events(endpoint,id,payload,created,next,expires,proofHash) VALUES(?,?,?,?,?,?,?)', id, eventId, payload, Date.now(), Date.now(), expires, proofHash);
+      audit(this.sql, 'admitted', id, eventId);
+    });
+    await this.arm(); return reply({ schema: ENVELOPE, eventId, accepted: true }, 202);
+  }
+  expire() {
+    this.ctx.storage.transactionSync(() => {
+      for (const row of this.sql.exec('SELECT endpoint,id FROM events WHERE ack IS NULL AND expired IS NULL AND expires<=?', Date.now())) {
+        this.sql.exec("UPDATE events SET expired=?,next=NULL,lastCode='expired' WHERE endpoint=? AND id=?", Date.now(), row.endpoint, row.id);
+        audit(this.sql, 'expired', row.endpoint, row.id);
+      }
+      pruneTransfers(this.sql);
+    });
+  }
   async arm() {
-    const next = this.sql.exec('SELECT MIN(next) AS n FROM events WHERE ack IS NULL').one().n;
+    this.expire();
+    const candidates = [
+      this.env.DELIVERY_PAUSED === 'true' ? null : this.sql.exec('SELECT MIN(next) AS n FROM events WHERE ack IS NULL AND expired IS NULL').one().n,
+      this.sql.exec('SELECT MIN(expires) AS n FROM events WHERE ack IS NULL AND expired IS NULL').one().n,
+      this.sql.exec("SELECT MIN(created)+1800000 AS n FROM transfers WHERE kind='backup'").one().n,
+      ...(this.env.STAGING_ACCEPTANCE === 'true' ? this.sql.exec('SELECT doc FROM acceptance').toArray().map(x => JSON.parse(x.doc)).filter(x => !x.firedAt && x.fireAt !== null && Date.parse(x.envelope.expiresAt) > Date.now()).map(x => x.fireAt) : []),
+    ].filter(v => v !== null);
+    const next = candidates.length ? Math.min(...candidates) : null;
     const current = await this.ctx.storage.getAlarm();
     if (next === null) { if (current !== null) await this.ctx.storage.deleteAlarm(); }
     else if (current === null || (current > Date.now() && current > next)) {
       await this.ctx.storage.setAlarm(Math.max(Date.now() + 1, next));
     }
   }
-  repair() { return this.serial(() => this.arm()); }
+  repair() { return this.serial(() => this.reconcile()); }
+  async reconcile() {
+    this.sql.exec('UPDATE schema_info SET lastRepair=?,repairs=repairs+1', Date.now());
+    await this.arm();
+  }
   alarm() { return this.serial(() => this.deliverHints()); }
   async deliverHints() {
-    const due = this.sql.exec('SELECT * FROM events WHERE ack IS NULL AND next<=? ORDER BY next LIMIT 4', Date.now()).toArray();
+    this.expire();
+    if (this.env.STAGING_ACCEPTANCE === 'true') {
+      for (const row of this.sql.exec('SELECT id,doc FROM acceptance').toArray()) {
+        const doc = JSON.parse(row.doc);
+        if (!doc.firedAt && doc.fireAt !== null && doc.fireAt <= Date.now() && Date.parse(doc.envelope.expiresAt) > Date.now()) await fireProbe(this, row.id);
+      }
+    }
+    const due = this.env.DELIVERY_PAUSED === 'true' ? [] : this.sql.exec('SELECT * FROM events WHERE ack IS NULL AND expired IS NULL AND next<=? ORDER BY next LIMIT 4', Date.now()).toArray();
     for (const row of due) {
       const ep = this.endpoint(row.endpoint);
       const requestId = createHmac('sha256', ep.relayToken).update(`${row.endpoint}:${row.id}`).digest('base64url');

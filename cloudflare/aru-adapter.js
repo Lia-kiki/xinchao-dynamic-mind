@@ -102,7 +102,9 @@ export async function dispatchAru(storage, config, fetchImpl = fetch) {
         deliveryId: delivery.id, reason: delivery.reason, message: delivery.message }, delivery.id,
         { acceptSelfSignals: config.aru.acceptSelfSignals });
       const token = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
-      const content = renderText(envelope, { cabinName: '心潮桥' }) + '\n\n【传输收件确认】\n'
+      const content = renderText(envelope, { cabinName: '心潮桥' })
+        + `\n\n【有效期】生成于 ${delivery.createdAt}；有效至 ${delivery.expiresAt}。若已过期，请忽略提示，不作为当前状态或真实互动。`
+        + '\n\n【传输收件确认】\n'
         + '本条已进入当前窗口后，请调用 xinchao_bridge_receipt 确认收件；这是传输确认，不是用户互动，不调用 xinchao_event。'
         + '驱力只是背景信息，是否回应或行动由你决定。\n'
         + JSON.stringify({ delivery_id: delivery.id, receipt_token: token });
@@ -124,7 +126,7 @@ export async function dispatchAru(storage, config, fetchImpl = fetch) {
         method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10000),
         headers: { authorization: 'Bearer ' + config.aru.bundle.submitToken, 'content-type': 'application/json',
           'User-Agent': 'XinchaoRuntimeBridge/0.5.0 AruAdapter/1' },
-        body: JSON.stringify(item.sealed),
+        body: JSON.stringify({ ...item.sealed, expiresAt: item.expiresAt }),
       });
       if (response.status !== 202) throw new Error('submission_rejected');
       const result = await response.json();

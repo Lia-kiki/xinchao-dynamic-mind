@@ -1,19 +1,18 @@
-# Isolated Aru cloud mailbox prototype
+# Independent Aru cloud mailbox candidate
 
-Research only. No production deployment, credentials, Aru Host state or real push calls.
-See [the full study](../../docs/ARU-CLOUD-RECEIVER-STUDY.md) for evidence, limitations, costs and migration gates.
+Continues the isolated prototype on `codex/aru-cloud-receiver`. See [deployment and acceptance](../../docs/ARU-CLOUD-RECEIVER-ACCEPTANCE.md) and [the original investigation](../../docs/ARU-CLOUD-RECEIVER-STUDY.md).
 
-From `cloudflare/`, with the locked development dependencies installed:
+From `cloudflare/`:
 
 ```sh
 npm run test:receiver
-npx wrangler deploy --dry-run --config receiver-prototype/wrangler.local.jsonc
+npx wrangler deploy --dry-run --config receiver-prototype/wrangler.example.jsonc
 ```
 
-The local build configuration disables the entrypoint and all public routes. Do not deploy it as a production service. `fixture.js` is test-only and exposes synthetic provisioning, storage fault injection and snapshots; it must never be bundled as the public entrypoint.
+The example is disabled by default. `fixture.js` is test-only; never deploy it. A dedicated staging config must have a new Worker and SQLite namespace. Do not switch production sender credentials until real phone and Mac-power-off acceptance succeeds and the user authorizes that switch.
 
-The real mailbox implements Aru v2 submit/fetch/ACK framing, token separation, SQLite persistence, stable relay HMAC identity and Alarm retries. Tests use the unmodified public Host implementation as an oracle. They include a separate unmodified mind Worker, simulated phone decryption and OAuth receipt. No test proves actual iOS background execution or a real Cloudflare deployment.
+Implemented: minimal discovery, one-shot bounded enrollment, source expiry propagation, legacy quarantine, durable retries and repair, consistent paged backup, authenticated encrypted backup files, empty-only transactional restore, and staging-only layered acceptance proofs. Original mind algorithms and OAuth are unchanged.
 
-Unlike the reference Host, unknown endpoint enrollment is closed by default. Optional one-shot enrollment requires an exact private invitation origin and a start/end interval no longer than 15 minutes, with a persistent consumed flag. Production operators must generate a high-entropy invitation origin, verify native-client discovery and remove invitation configuration after enrollment. Test fixtures use synthetic origins only.
+`transfer.mjs` takes `MAILBOX_ORIGIN`, `MAILBOX_OPERATIONS_TOKEN` and `MAILBOX_BACKUP_KEY_FILE` via private environment. Backups are `.snapshot.enc` files, mode 0600 under a 0700 directory. Restore requires an empty destination, `RESTORE_ENABLED=true`, `DELIVERY_PAUSED=true`, and an exact `--confirm-origin` argument. It does not automatically resume notifications.
 
-Before any deployment, implement source-delivery expiry propagation, discovery if required by the real client, scheduled repair and production backup tooling. The sealed-event protocol currently carries no original mind TTL, so retained ciphertext must not be mistaken for a still-valid drive signal. These are explicit gates, not implemented production features.
+A relay 2xx is not a phone ACK or model receipt. Real native-client discovery and iOS background behavior must be tested on the phone. The independent staging MCP receipt uses its own Bearer and does not change production OAuth or the original four tools.

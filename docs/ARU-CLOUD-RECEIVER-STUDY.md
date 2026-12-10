@@ -2,6 +2,8 @@
 
 日期：2026-12-10，北京时间。基线：心潮已验收提交 `4f142da`，功能基准 v3.2.0 `e6d4bd9`。独立分支 `codex/aru-cloud-receiver`。本轮只读检查生产，没有部署、改 Secret、写事件、改路由、购买或升级套餐。
 
+> 后续实现与实机验收进度见 [部署与验收记录](ARU-CLOUD-RECEIVER-ACCEPTANCE.md)。本文“未实现”条目是调查提交 3a1c450 的历史状态。
+
 ## 结论与建议
 
 **可行：将加密收件邮箱独立部署到 Cloudflare Workers + SQLite Durable Object，解除消息中转对 Mac 的依赖。** 用户已实际查看手机版，确认外部触发器可直接填写 HTTPS URL。官方收件协议不要求模型或桌面 Console。现有心潮发送器不必改动状态机，已在两个独立 workerd 实例之间验证发送、持久化、取回和 OAuth 收件确认。
