@@ -149,7 +149,12 @@ export class Mailbox extends DurableObject {
       let old;
       try { old = this.endpoint(ep.endpointId); } catch (e) { if (e.status !== 404) throw e; }
       if (!old) {
-        if (this.env.REQUIRE_PAIRING === 'true' && !this.sql.exec('SELECT COUNT(*) AS n FROM devices WHERE revoked IS NULL').one().n) throw new Failure(403, 'wake.pairing_required');
+        if (this.env.REQUIRE_PAIRING === 'true') {
+          const credential = (request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '').trim();
+          if (!credential || !this.sql.exec('SELECT id FROM devices WHERE hash=? AND revoked IS NULL', hash(credential)).toArray().length) {
+            throw new Failure(403, 'wake.pairing_required');
+          }
+        }
         // Optional one-shot invitation origin, supplied privately by the operator.
         // No custom mobile header required. Default is closed, and deletion never reopens it.
         const start = Date.parse(this.env.ENROLLMENT_OPENS_AT ?? '');

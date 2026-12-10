@@ -60,12 +60,14 @@ test('production pairing and one-shot registration persist ciphertext and ACK af
   const h = await app(t), admin = h.bindings.MAILBOX_OPERATIONS_TOKEN;
   const invite = await h.request('/_ops/pairing/start', { body: {}, auth: admin });
   const pairingToken = new URL(invite.pairingURL).searchParams.get('pairingToken');
-  await h.request('/aru/v1/pair', { body: { pairingToken, deviceLabel: 'Synthetic phone, not a real device' } });
+  const grant = await h.request('/aru/v1/pair', { body: { pairingToken, deviceLabel: 'Synthetic phone, not a real device' } });
   await h.restart({ ENROLLMENT_ORIGIN: origin, ENROLLMENT_OPENS_AT: new Date(Date.now() - 1000).toISOString(),
     ENROLLMENT_CLOSES_AT: new Date(Date.now() + 60000).toISOString() });
   const r = { schema: 'aru.wake-bridge.registration.v2', endpointId: 'synthetic-production-gate', fetchToken: token(), submitToken: token(),
     encryptionKeyFingerprint: randomBytes(12).toString('hex'), relayRouteId: '11111111-1111-4111-8111-111111111111', relayWakeToken: token() };
-  await h.request('/aru/v1/wake-bridge/endpoints/current', { method: 'PUT', body: r });
+  await h.request('/aru/v1/wake-bridge/endpoints/current', { method: 'PUT', body: r, status: 403 });
+  await h.request('/aru/v1/wake-bridge/endpoints/current', { method: 'PUT', body: r, auth: token(), status: 403 });
+  await h.request('/aru/v1/wake-bridge/endpoints/current', { method: 'PUT', body: r, auth: grant.credentialSecret });
   await h.restart({ MAILBOX_OPERATIONS_TOKEN: undefined, ENROLLMENT_ORIGIN: undefined, ENROLLMENT_OPENS_AT: undefined, ENROLLMENT_CLOSES_AT: undefined });
   await h.request('/_ops/status', { auth: admin, status: 404 });
   const path = '/aru/v1/wake-bridge/endpoints/' + r.endpointId + '/events';

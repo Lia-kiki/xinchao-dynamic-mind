@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-10T10:05:17.538Z",
+  "encryptedBackupVerified": true,
+  "documents": [
+    "aruOutbox",
+    "bridge",
+    "codes",
+    "oauth",
+    "pool",
+    "prompts",
+    "promptsState",
+    "state"
+  ],
+  "journalCount": 123,
+  "pendingUnexpired": 0,
+  "latestPendingExpiry": null,
+  "aruOutboxItems": 20,
+  "oauthClientBindingPresent": true
+}
