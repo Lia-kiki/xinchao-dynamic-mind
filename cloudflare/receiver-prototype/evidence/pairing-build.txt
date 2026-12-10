@@ -1,0 +1,16 @@
+
+ ⛅️ wrangler 4.171.1 (update available 4.172.1)
+───────────────────────────────────────────────
+Total Upload: 48.97 KiB / gzip: 13.21 KiB
+Your Worker has access to the following bindings:
+Binding                                                         Resource
+env.MAILBOX (Mailbox)                                           Durable Object
+env.MAILBOX_ENABLED ("false")                                   Environment Variable
+env.MAILBOX_PUBLIC_ORIGIN ("https://mailbox.example.test")      Environment Variable
+env.RELAY_BASE_URL ("https://wake.aelion.cn")                   Environment Variable
+env.REQUIRE_EXPIRY ("true")                                     Environment Variable
+env.RESTORE_ENABLED ("false")                                   Environment Variable
+env.DELIVERY_PAUSED ("false")                                   Environment Variable
+env.STAGING_ACCEPTANCE ("false")                                Environment Variable
+
+--dry-run: exiting now.

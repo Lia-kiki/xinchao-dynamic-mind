@@ -2,6 +2,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { Buffer } from 'node:buffer';
+import { pairingRoute, pairingOperation } from './pairing.js';
 import { migrate, audit } from './schema.js';
 import { manifest } from './discovery.js';
 import { operations, restoring, pruneTransfers } from './operations.js';
@@ -125,7 +126,7 @@ export class Mailbox extends DurableObject {
   async route(request) {
     const url = new URL(request.url), path = url.pathname, method = request.method;
     const current = '/aru/v1/wake-bridge/endpoints/current';
-    if (path === '/health' && method === 'GET') return reply({ ok: true, service: 'aru-cloud-mailbox', schema: 2 });
+    if (path === '/health' && method === 'GET') return reply({ ok: true, service: 'aru-cloud-mailbox', schema: this.sql.exec('SELECT version FROM schema_info').one().version });
     if (path === '/.well-known/aru.json' && method === 'GET') return reply(manifest(url.origin,
       this.sql.exec('SELECT serverId FROM schema_info').one().serverId, this.env.RELAY_BASE_URL));
     if (path.startsWith('/_ops/')) {
@@ -134,10 +135,13 @@ export class Mailbox extends DurableObject {
       const action = path.slice(6);
       if (method !== (['status','backup/page'].includes(action) ? 'GET' : 'POST')) return reply({ error: 'method not allowed' }, 405);
       const body = method === 'POST' ? await readBody(request, 1024 * 1024) : undefined;
+      if (action.startsWith('pairing/')) return pairingOperation(this, action, body, url.origin) ?? reply({error:'not found'},404);
       if (action === 'probe') return prepareProbe(this, body);
       return operations(this, action, url, body);
     }
     if (restoring(this.sql)) return reply({ error: 'wake.restore_in_progress' }, 503);
+    const paired = await pairingRoute(this, request, url, readBody);
+    if (paired) return paired;
     const acceptance = await acceptanceRoute(this, request, url, readBody);
     if (acceptance) return acceptance;
     if (path === current && method === 'PUT') {
@@ -145,6 +149,7 @@ export class Mailbox extends DurableObject {
       let old;
       try { old = this.endpoint(ep.endpointId); } catch (e) { if (e.status !== 404) throw e; }
       if (!old) {
+        if (this.env.REQUIRE_PAIRING === 'true' && !this.sql.exec('SELECT COUNT(*) AS n FROM devices WHERE revoked IS NULL').one().n) throw new Failure(403, 'wake.pairing_required');
         // Optional one-shot invitation origin, supplied privately by the operator.
         // No custom mobile header required. Default is closed, and deletion never reopens it.
         const start = Date.parse(this.env.ENROLLMENT_OPENS_AT ?? '');

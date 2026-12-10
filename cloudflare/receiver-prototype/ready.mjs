@@ -14,9 +14,9 @@ test('discovery exposes only supported mailbox capability; identity survives rec
   assert.equal(manifest.schema, 'aru.selfhost.manifest.v1');
   assert.deepEqual(Object.keys(manifest.capabilities), ['external-wake-bridge']);
   assert.equal(manifest.transportProfiles[0].baseUrl, base);
-  assert.equal(manifest.pairing, undefined);
+  assert.deepEqual(manifest.pairing, { endpoint: '/aru/v1/pair', methods: ['qr-token'] });
   await h.restart(); assert.equal((await h.request('/.well-known/aru.json')).serverId, manifest.serverId);
-  assert.equal((await h.request('/health')).schema, 2);
+  assert.equal((await h.request('/health')).schema, 3);
   const denied = await h.raw('/.well-known/aru.json', { headers: { origin: 'https://untrusted.example.test' } });
   assert.equal(denied.status, 403);
 });
@@ -134,7 +134,7 @@ test('staging proof distinguishes relay acceptance, native phone ACK and actual 
 test('released v1 storage migrates once, retains credentials and quarantines unknown expiry', async t => {
   const h = await receiver(t), r = registration(); await h.provision(r);
   await h.request('/_fixture/seed-v1', { body: {} }); await h.restart();
-  assert.equal((await h.ops('status')).schema, 2);
+  assert.equal((await h.ops('status')).schema, 3);
   const row = (await h.inspect()).events[0]; assert.equal(row.lastCode, 'expiry_unknown');
   assert.equal((await h.request(path(r.endpointId), { auth: r.fetchToken })).events.length, 0);
   await h.restart(); await h.ops('repair', {});
@@ -158,4 +158,39 @@ test('multi-page encrypted backup keeps private filesystem modes and refuses ove
   const fresh = await receiver(t, { bindings: { RESTORE_ENABLED: 'true', DELIVERY_PAUSED: 'true' } });
   await restore(fresh.ops, copy, base);
   assert.equal((await fresh.request(path(r.endpointId), { auth: r.fetchToken })).events.length, 6);
+});
+
+test('real pairing URL shape, single-use exchange, durable device credential and distinct expiry errors', async t => {
+  const h=await receiver(t,{bindings:{REQUIRE_PAIRING:'true'}}),r=registration();
+  await h.request(current,{body:r,method:'PUT',status:403});
+  const invitation=await h.ops('pairing/start',{}),u=new URL(invitation.pairingURL);
+  assert.equal(u.protocol,'aru:');assert.equal(u.hostname,'pair');
+  assert.equal(u.searchParams.get('canonicalUrl'),base);
+  assert.equal(u.searchParams.get('serverId'),(await h.request('/.well-known/aru.json')).serverId);
+  const body={pairingToken:u.searchParams.get('pairingToken'),deviceLabel:'synthetic iPhone'};
+  await h.request('/aru/v1/pair',{body:{...body,pairingToken:token()},status:401});
+  const grant=await h.request('/aru/v1/pair',{body});
+  assert.equal(grant.schema,'aru.selfhost.pairing-grant.v1');assert.equal(grant.credentialScope,'device');
+  assert.equal((await h.request('/aru/v1/pair',{body,status:401})).error,'pairing.token_used');
+  await h.restart();assert.equal((await h.request('/aru/v1/diagnostics',{auth:grant.credentialSecret})).auth,'ok');
+  assert.equal((await h.ops('status')).pairedDevices,1);
+  const snap=await backup(h.ops);assert.ok(!JSON.stringify(snap).includes(grant.credentialSecret));
+  assert.ok(!JSON.stringify(snap).includes(body.pairingToken));
+  await h.ops('pairing/revoke',{deviceId:grant.deviceId});
+  assert.equal((await h.request('/aru/v1/diagnostics',{auth:grant.credentialSecret})).auth,'credential.revoked');
+  const next=await h.ops('pairing/start',{});
+  await h.request('/_fixture/expire-pairing',{body:{}});
+  assert.equal((await h.request('/aru/v1/pair',{body:{pairingToken:new URL(next.pairingURL).searchParams.get('pairingToken')},status:401})).error,'pairing.token_expired');
+});
+
+test('pairing token race issues one grant; schema-v3 backup restores device auth and consumed token', async t => {
+  const h=await receiver(t);const inv=await h.ops('pairing/start',{});
+  const body={pairingToken:new URL(inv.pairingURL).searchParams.get('pairingToken')};
+  const results=await Promise.all([1,2].map(()=>h.raw('/aru/v1/pair',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})));
+  assert.deepEqual(results.map(x=>x.status).sort(),[200,401]);
+  const grant=await results.find(x=>x.status===200).json();const copy=await backup(h.ops);
+  const fresh=await receiver(t,{bindings:{RESTORE_ENABLED:'true',DELIVERY_PAUSED:'true'}});
+  await restore(fresh.ops,copy,base);
+  assert.equal((await fresh.request('/aru/v1/diagnostics',{auth:grant.credentialSecret})).auth,'ok');
+  assert.equal((await fresh.request('/aru/v1/pair',{body,status:401})).error,'pairing.token_used');
 });

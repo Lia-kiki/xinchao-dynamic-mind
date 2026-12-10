@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-10",
+  "code": "31c12cd",
+  "plan": "Free (confirmed in authenticated UI)",
+  "testNamespaceSQLite": true,
+  "existingProductionWorkersUnchanged": true,
+  "newWorkerCount": 1,
+  "newCronCount": 1,
+  "preflightData": "synthetic only; notifications paused",
+  "actualHttpsHealth": 200,
+  "discoveryVerifiedOverHttps": true,
+  "encryptedBackupCliOverHttps": true,
+  "emptySQLiteRestoreCliOverHttps": true,
+  "restoredCiphertextExactMatch": true,
+  "registrationLockRestored": true,
+  "identityRestored": true,
+  "sourceRetainedAfterServiceUpdate": true,
+  "freshPhoneSlotVerified": true,
+  "stagingMcpInitializationOverHttps": true,
+  "stagingMcpToolList": [
+    "aru_cloud_receipt"
+  ],
+  "phoneRegistrationVerified": false,
+  "realApnsVerified": false,
+  "actualMacPowerOffVerified": false,
+  "versions": {
+    "xinchao-mailbox-stage-deploy.txt": "c0622a81-0a83-4354-a25f-66ce1fd5c1e1",
+    "xinchao-mailbox-restore-slot-deploy.txt": "f48b9a8d-2daa-4452-89f2-e069f7ad43c8",
+    "xinchao-mailbox-source-reopen-deploy.txt": "6e733f23-ff77-47a6-bd86-7e0344e1c02e",
+    "xinchao-mailbox-phone-live-deploy.txt": "b9924c77-9be2-4007-a46f-73e8177ffc01"
+  }
+}

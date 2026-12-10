@@ -6,6 +6,8 @@ const columns = {
   events: ['endpoint', 'id', 'payload', 'created', 'ack', 'attempts', 'next', 'hintAccepted', 'lastCode', 'expires', 'expired', 'proofHash', 'processed'],
   audit: ['seq', 'at', 'type', 'endpoint', 'event'],
   acceptance: ['id', 'doc'],
+  pairing: ['slot','tokenHash','issued','consumed'],
+  devices: ['id','label','hash','issued','revoked'],
 };
 const checksum = lines => {
   const h = createHash('sha256');
@@ -17,6 +19,8 @@ function empty(sql) {
   return !sql.exec('SELECT COUNT(*) AS n FROM endpoints').one().n
     && !sql.exec('SELECT COUNT(*) AS n FROM events').one().n
     && !sql.exec('SELECT COUNT(*) AS n FROM acceptance').one().n
+    && !sql.exec('SELECT COUNT(*) AS n FROM devices').one().n
+    && !sql.exec('SELECT COUNT(*) AS n FROM pairing').one().n
     && !sql.exec('SELECT enrollmentConsumed FROM schema_info').one().enrollmentConsumed;
 }
 export function restoring(sql) { return sql.exec("SELECT id FROM transfers WHERE kind='restore'").toArray().length > 0; }
@@ -29,8 +33,9 @@ export function pruneTransfers(sql) {
 export async function operations(box, path, url, body) {
   const sql = box.sql, reply = (v, status = 200) => Response.json(v, { status, headers: { 'Cache-Control': 'no-store' } });
   if (path === 'status') {
-    return reply({ schema: 2, ...sql.exec('SELECT serverId,enrollmentConsumed,lastRepair,repairs FROM schema_info').one(),
+    return reply({ schema: sql.exec('SELECT version FROM schema_info').one().version, ...sql.exec('SELECT serverId,enrollmentConsumed,lastRepair,repairs FROM schema_info').one(),
       counts: sql.exec('SELECT COUNT(*) AS total,SUM(ack IS NOT NULL) AS acknowledged,SUM(expired IS NOT NULL) AS expired,SUM(processed IS NOT NULL) AS processed FROM events').one(),
+      pairedDevices: sql.exec('SELECT COUNT(*) AS n FROM devices WHERE revoked IS NULL').one().n,
       endpoints: sql.exec('SELECT COUNT(*) AS n FROM endpoints').one().n, alarm: await box.ctx.storage.getAlarm(), restoring: restoring(sql) });
   }
   if (path === 'repair') { await box.reconcile(); return reply({ repaired: true }); }
@@ -70,7 +75,7 @@ export async function operations(box, path, url, body) {
   if (path === 'restore/start') {
     if (box.env.RESTORE_ENABLED !== 'true' || box.env.DELIVERY_PAUSED !== 'true') return reply({ error: 'restore requires enable switch and paused notifications' }, 403);
     if (!empty(sql)) return reply({ error: 'restore requires untouched empty destination' }, 409);
-    if (body?.header?.format !== 'aru-cloud-mailbox/2' || body.header.schema?.version !== 2
+    if (body?.header?.format !== 'aru-cloud-mailbox/2' || ![2,3].includes(body.header.schema?.version)
         || !/^[a-f0-9-]{36}$/.test(body.header.schema?.serverId ?? '')
         || ![0, 1].includes(body.header.schema?.enrollmentConsumed)
         || !Number.isSafeInteger(body.header.schema?.repairs) || body.header.schema.repairs < 0

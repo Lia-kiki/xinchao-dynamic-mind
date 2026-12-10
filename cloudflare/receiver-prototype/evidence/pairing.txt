@@ -1,0 +1,34 @@
+✔ official v2 sender -> durable mailbox -> simulated phone decryption; not an agent wake (359.254792ms)
+✔ native Host protocol oracle: registration update, POST, conflict, GET, ACK (83.59525ms)
+✔ phone offline, persistent reopen, concurrent duplicate admission and ACK tombstone (228.439375ms)
+✔ notification failure/lost response survives restart with the same HMAC identity (132.977958ms)
+✔ relay revoke/redirect pauses without leaks; authenticated registration repairs route (182.640083ms)
+✔ fetch/submit isolation, endpoint isolation, closed enrollment and bounded body errors (73.050416ms)
+✔ pagination survives ACK of previous cursor and transactional failures roll back (141.55025ms)
+✔ capacity refuses new admissions rather than evicting unread ciphertext (84.821375ms)
+✔ real Alarm makes notification progress without HTTP polling or a running Mac Host (275.625833ms)
+✔ complete mailbox snapshot restores into a new SQLite store, keeps retry identity, refuses overwrite (186.751084ms)
+✔ one-shot invitation enrollment is bounded, race-safe, restart-safe and never reopened by deletion (409.257125ms)
+alarm_started { retryCount: 0, isRetry: false }
+alarm_completed { ticks: 0, nextAt: 1796883192687 }
+✔ two independent workerd services: unchanged mind outbox -> cloud mailbox -> simulated phone -> OAuth receipt (261.703917ms)
+✔ discovery exposes only supported mailbox capability; identity survives reconstruction (124.911375ms)
+✔ expiry is mandatory; missing, invalid and already-expired submissions cannot become phone messages (136.08ms)
+✔ real expiry Alarm stops retries and keeps tombstone without any HTTP request during wait (989.43775ms)
+✔ repair recreates lost Alarm from durable retry schedule after restart (140.3355ms)
+✔ production backup is immutable under traffic; encrypted roundtrip and full empty-store restore (164.987041ms)
+✔ restore resumes after restart; mismatched prefix and corrupt cross-table records never commit (329.839917ms)
+✔ management defaults closed; restore requires separate switch and exact origin confirmation (134.959042ms)
+✔ staging proof distinguishes relay acceptance, native phone ACK and actual model tool receipt (75.744167ms)
+✔ released v1 storage migrates once, retains credentials and quarantines unknown expiry (188.946708ms)
+✔ multi-page encrypted backup keeps private filesystem modes and refuses overwrite (232.76925ms)
+✔ real pairing URL shape, single-use exchange, durable device credential and distinct expiry errors (141.171083ms)
+✔ pairing token race issues one grant; schema-v3 backup restores device auth and consumed token (141.20675ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5515.612958

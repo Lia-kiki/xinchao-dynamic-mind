@@ -5,7 +5,7 @@ export function migrate(storage) {
   storage.transactionSync(() => {
     sql.exec('CREATE TABLE IF NOT EXISTS schema_info(version INTEGER PRIMARY KEY, enrollmentConsumed INTEGER NOT NULL DEFAULT 0)');
     const rows = sql.exec('SELECT version FROM schema_info').toArray();
-    if (rows.length > 1 || (rows.length && ![1, 2].includes(rows[0].version))) throw new Error('Unsupported mailbox schema');
+    if (rows.length > 1 || (rows.length && ![1, 2, 3].includes(rows[0].version))) throw new Error('Unsupported mailbox schema');
     if (!rows.length) {
       sql.exec('CREATE TABLE endpoints(id TEXT PRIMARY KEY, fetchHash TEXT UNIQUE, submitHash TEXT, config TEXT NOT NULL)');
       sql.exec('CREATE TABLE events(endpoint TEXT, id TEXT, payload TEXT NOT NULL, created INTEGER NOT NULL, ack INTEGER, attempts INTEGER NOT NULL DEFAULT 0, next INTEGER, hintAccepted INTEGER, lastCode TEXT, PRIMARY KEY(endpoint,id))');
@@ -28,6 +28,11 @@ export function migrate(storage) {
       sql.exec('UPDATE schema_info SET version=2,serverId=?', randomUUID());
       // Legacy rows have unknown source TTL. Quarantine, do not invent validity.
       sql.exec("UPDATE events SET next=NULL,lastCode='expiry_unknown' WHERE ack IS NULL AND expires IS NULL");
+    }
+    if (sql.exec('SELECT version FROM schema_info').one().version === 2) {
+      sql.exec('CREATE TABLE pairing(slot INTEGER PRIMARY KEY, tokenHash TEXT NOT NULL, issued INTEGER NOT NULL, consumed INTEGER)');
+      sql.exec('CREATE TABLE devices(id TEXT PRIMARY KEY, label TEXT NOT NULL, hash TEXT UNIQUE NOT NULL, issued INTEGER NOT NULL, revoked INTEGER)');
+      sql.exec('UPDATE schema_info SET version=3');
     }
   });
 }
