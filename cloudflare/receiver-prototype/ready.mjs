@@ -9,6 +9,7 @@ import { mkdtemp, rm, stat, chmod } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Script } from 'node:vm';
+import { assessShutdown } from './collect.mjs';
 
 test('discovery exposes only supported mailbox capability; identity survives reconstruction', async t => {
   const h = await receiver(t), manifest = await h.request('/.well-known/aru.json');
@@ -221,4 +222,15 @@ test('offline schedules survive restart, never extend source expiry; user observ
   assert.ok(page.headers.get('content-security-policy').includes("default-src 'none'"));
   assert.ok(!html.includes(key));
   assert.doesNotThrow(()=>new Script(html.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1]));
+});
+
+test('shutdown evidence cannot mistake sleep, later receipts or missing observation for off-Mac success', () => {
+  const baseline={bootTimeSeconds:10,recordedAt:20000};
+  const status={probes:[{id:'probe-macoff-synthetic',observations:[{macOff:true}],evidence:{created:30000,ack:31000,processed:32000}}]};
+  assert.equal(assessShutdown(status,baseline,40).evidenceSupportsMacOffProcessing,true);
+  assert.equal(assessShutdown(status,baseline,10).evidenceSupportsMacOffProcessing,false);
+  const after=structuredClone(status);after.probes[0].evidence.processed=41000;
+  const result=assessShutdown(after,baseline,40);assert.equal(result.evidenceSupportsMacOffTransport,true);assert.equal(result.evidenceSupportsMacOffProcessing,false);
+  const unconfirmed=structuredClone(status);unconfirmed.probes[0].observations=[];
+  assert.equal(assessShutdown(unconfirmed,baseline,40).evidenceSupportsMacOffTransport,false);
 });

@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-10",
+  "isolatedTestOnly": true,
+  "encryptedPhoneBackupVerified": true,
+  "operationsClosedHttp": 404,
+  "defaultDeploySecretsNoOperationsToken": true,
+  "preparedProbeCount": 5,
+  "foregroundReceiptRetained": true,
+  "phonePageHttpsVerified": true,
+  "phonePageScriptSyntaxVerified": true,
+  "repairCountBeforeShutdown": 24,
+  "lastRepairAtBeforeShutdown": 1796888452759,
+  "actualMacShutdownVerified": false
+}
